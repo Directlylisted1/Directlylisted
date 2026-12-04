@@ -20,6 +20,12 @@
       "port": 4790
     },
     {
+      "name": "page-watcher",
+      "runtimeExecutable": "C:/page-watcher/.venv/Scripts/python.exe",
+      "runtimeArgs": ["C:/page-watcher/app.py"],
+      "port": 4791
+    },
+    {
       "name": "altahawi-preview",
       "runtimeExecutable": "python",
       "runtimeArgs": ["-m", "http.server", "4877", "--directory", "C:/andyaltahawi-wp/preview"],
@@ -68,9 +74,21 @@
       "port": 4885
     },
     {
+      "name": "altahawi-grant-preview",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "4886", "--directory", "C:/httpsandyaltahawigrant.com/preview"],
+      "port": 4886
+    },
+    {
+      "name": "directsign",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "C:/directsign", "run", "dev", "--", "-p", "4890"],
+      "port": 4890
+    },
+    {
       "name": "altahawi-sec-preview",
       "runtimeExecutable": "python",
-      "runtimeArgs": ["-m", "http.server", "4878", "--directory", "C:/Users/aadam/AppData/Local/Temp/claude/C--directlylisted/4f35e76f-5955-4291-a64c-98bb89ea3400/scratchpad/preview"],
+      "runtimeArgs": ["-m", "http.server", "4878", "--directory", "C:/andyaltahawiSEC-/preview"],
       "port": 4878
     }
   ]
