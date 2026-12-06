@@ -16,7 +16,10 @@ database. A [`render.yaml`](render.yaml) blueprint wires it all up.
    don't set it by hand.
 3. Fill the `sync: false` secrets in the Render dashboard (Environment tab):
    `BRAINTREE_MERCHANT_ID`, `BRAINTREE_PUBLIC_KEY`, `BRAINTREE_PRIVATE_KEY`,
-   `ADOBE_SIGN_INTEGRATION_KEY`. `SESSION_SECRET` is generated for you.
+   `DIRECTSIGN_API_KEY`, `DIRECTSIGN_WEBHOOK_SECRET`. `SESSION_SECRET` is
+   generated for you. (The DirectSign values are optional fallbacks: an admin
+   can also connect DirectSign from `/admin/integrations`, which takes
+   precedence.)
 4. The first deploy runs `prisma db push` automatically (preDeployCommand),
    creating the tables in Postgres. To load demo data + CRM availability once,
    open **Shell** in the Render dashboard and run:
@@ -54,6 +57,20 @@ wire it up:
 | Database | Render-managed **PostgreSQL** (`DATABASE_URL` from the DB) |
 | Uploads | 1 GB persistent disk mounted at `public/uploads` |
 | Health check | `GET /` |
+
+## DirectSign master-admin access
+
+Directly Listed's DirectSign account is the master instance. Its API key (set
+on `/admin/integrations` or via `DIRECTSIGN_API_KEY`) sends every subscription
+agreement, so the platform account owns every envelope and can open, void or
+resend any of them. On the DirectSign side, sign in with the platform's admin
+account: the admin dashboard lists all documents across every sender, so the
+master admin can control, edit and troubleshoot any issuer's instance. Each
+issuer's own DirectSign login (linked by the "DirectSign instance email" on
+`/admin/integrations`) sees only their documents, receives every signed PDF by
+email, and holds their own Stripe and/or Braintree keys, which the payment
+flow uses first, falling back to the install-wide keys when an issuer has
+none.
 
 ## Notes
 
