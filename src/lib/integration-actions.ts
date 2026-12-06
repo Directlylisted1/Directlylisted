@@ -7,6 +7,7 @@ import { getCurrentUser } from "./session";
 import { getEnvelope } from "./directsign";
 import { SMTP_KEYS, sendTestEmail } from "./mailer";
 import { BLOG_API_TOKEN_KEY } from "./blog-api";
+import { CRM_API_TOKEN_KEY } from "./crm-api";
 import crypto from "crypto";
 
 async function requireAdmin() {
@@ -121,6 +122,26 @@ export async function generateBlogApiToken() {
 export async function revokeBlogApiToken() {
   await requireAdmin();
   await db.siteSetting.deleteMany({ where: { key: BLOG_API_TOKEN_KEY } });
+  revalidatePath("/admin/integrations");
+}
+
+/** Generate (or rotate) the CRM booking API token used by the inbox agent
+ * that turns appointment emails into CRM bookings. */
+export async function generateCrmApiToken() {
+  await requireAdmin();
+  const token = `dlc_${crypto.randomBytes(24).toString("hex")}`;
+  await db.siteSetting.upsert({
+    where: { key: CRM_API_TOKEN_KEY },
+    update: { value: token },
+    create: { key: CRM_API_TOKEN_KEY, value: token },
+  });
+  revalidatePath("/admin/integrations");
+}
+
+/** Revoke the CRM booking API token. */
+export async function revokeCrmApiToken() {
+  await requireAdmin();
+  await db.siteSetting.deleteMany({ where: { key: CRM_API_TOKEN_KEY } });
   revalidatePath("/admin/integrations");
 }
 

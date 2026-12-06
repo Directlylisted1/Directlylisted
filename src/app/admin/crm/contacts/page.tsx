@@ -7,7 +7,7 @@ import { createContact } from "@/lib/crm-actions";
 export default async function CrmContactsPage() {
   const contacts = await db.crmContact.findMany({
     orderBy: { updatedAt: "desc" },
-    include: { _count: { select: { appointments: true } } },
+    include: { _count: { select: { appointments: true, deals: true } } },
   });
 
   return (
@@ -46,6 +46,7 @@ export default async function CrmContactsPage() {
               <th scope="col" className="px-5 py-3">Stage</th>
               <th scope="col" className="px-5 py-3">Source</th>
               <th scope="col" className="px-5 py-3">Appts</th>
+              <th scope="col" className="px-5 py-3">Deals</th>
               <th scope="col" className="px-5 py-3"></th>
             </tr>
           </thead>
@@ -60,6 +61,7 @@ export default async function CrmContactsPage() {
                 <td className="px-5 py-3"><StatusBadge value={c.stage} /></td>
                 <td className="px-5 py-3 text-xs">{c.source}</td>
                 <td className="px-5 py-3">{c._count.appointments}</td>
+                <td className="px-5 py-3">{c._count.deals}</td>
                 <td className="px-5 py-3">
                   <Link href={`/admin/crm/contacts/${c.id}`} className="font-semibold text-brand-600">
                     Open →
@@ -68,7 +70,7 @@ export default async function CrmContactsPage() {
               </tr>
             ))}
             {contacts.length === 0 && (
-              <tr><td colSpan={6} className="px-5 py-8 text-center text-navy-900/70">No contacts yet.</td></tr>
+              <tr><td colSpan={7} className="px-5 py-8 text-center text-navy-900/70">No contacts yet.</td></tr>
             )}
           </tbody>
         </table>

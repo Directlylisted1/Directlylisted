@@ -2,6 +2,7 @@ import { db } from "@/lib/db";
 import { StatusBadge } from "@/components/AppShell";
 import { getMailConfig } from "@/lib/mailer";
 import { getBlogApiToken } from "@/lib/blog-api";
+import { getCrmApiToken } from "@/lib/crm-api";
 import { getDirectSignConfig, pingDirectSign } from "@/lib/directsign";
 import {
   refreshAgreement,
@@ -10,6 +11,8 @@ import {
   sendSmtpTest,
   generateBlogApiToken,
   revokeBlogApiToken,
+  generateCrmApiToken,
+  revokeCrmApiToken,
   saveDirectSignConfig,
   disconnectDirectSign,
 } from "@/lib/integration-actions";
@@ -24,9 +27,10 @@ export default async function AdminIntegrationsPage({
   searchParams: Promise<{ saved?: string; test?: string; to?: string; msg?: string }>;
 }) {
   const { saved, test, to, msg } = await searchParams;
-  const [mailCfg, blogToken, dsConfig, agreements, issuers] = await Promise.all([
+  const [mailCfg, blogToken, crmToken, dsConfig, agreements, issuers] = await Promise.all([
     getMailConfig(),
     getBlogApiToken(),
+    getCrmApiToken(),
     getDirectSignConfig(),
     db.agreement.findMany({
       include: {
@@ -343,6 +347,87 @@ Content-Type: application/json
           <p className="mt-2 text-xs text-navy-900/60">
             Re-posting the same slug updates that post. Send <code>&quot;published&quot;: false</code> to
             create a draft. Test the connection with a GET to the same endpoint using the token.
+          </p>
+        </details>
+      </section>
+
+      {/* CRM booking API — the inbox agent books appointment emails into the CRM */}
+      <section className="card !p-8">
+        <div className="mb-1 flex items-center justify-between gap-3">
+          <h2 className="text-xl font-bold">CRM Booking API</h2>
+          <StatusBadge value={crmToken ? "CONFIRMED" : "NOT_STARTED"} />
+        </div>
+        <p className="mb-5 text-sm text-navy-900/70">
+          Lets the inbox agent turn appointment emails from the team mailboxes
+          (Andy@directlylisted.com and the Adamson Brothers inbox) into CRM
+          bookings — day, time, and video or phone call — on{" "}
+          <a href="/admin/crm/appointments" className="font-semibold text-brand-600">
+            the appointments board
+          </a>.
+        </p>
+
+        <dl className="mb-5 space-y-3 text-sm">
+          <div className="rounded-lg border border-navy-900/10 bg-brand-50/40 p-3">
+            <dt className="text-xs font-semibold uppercase text-navy-900/60">Endpoint (POST)</dt>
+            <dd className="mt-1 font-mono text-xs break-all">https://www.directlylisted.com/api/crm/appointments</dd>
+          </div>
+          <div className="rounded-lg border border-navy-900/10 bg-brand-50/40 p-3">
+            <dt className="text-xs font-semibold uppercase text-navy-900/60">Auth header</dt>
+            <dd className="mt-1 font-mono text-xs break-all">Authorization: Bearer &lt;token&gt;</dd>
+          </div>
+          <div className="rounded-lg border border-navy-900/10 bg-brand-50/40 p-3">
+            <dt className="text-xs font-semibold uppercase text-navy-900/60">API token</dt>
+            <dd className="mt-1">
+              {crmToken ? (
+                <input
+                  readOnly
+                  value={crmToken}
+                  className="input !py-2 font-mono text-xs"
+                  aria-label="CRM API token"
+                />
+              ) : (
+                <span className="text-navy-900/60">No token yet — generate one to enable the API.</span>
+              )}
+            </dd>
+          </div>
+        </dl>
+
+        <div className="mb-5 flex flex-wrap gap-3">
+          <form action={generateCrmApiToken}>
+            <button className="btn-dark !py-2.5 text-xs">
+              {crmToken ? "Regenerate Token" : "Generate Token"}
+            </button>
+          </form>
+          {crmToken && (
+            <form action={revokeCrmApiToken}>
+              <button className="btn-outline !py-2.5 text-xs">Revoke</button>
+            </form>
+          )}
+        </div>
+
+        <details className="text-sm text-navy-900/70">
+          <summary className="cursor-pointer font-semibold">JSON fields the endpoint accepts</summary>
+          <pre className="mt-2 overflow-x-auto rounded-lg bg-navy-950 p-4 text-[11px] leading-relaxed text-white">{`POST /api/crm/appointments
+Authorization: Bearer <token>
+Content-Type: application/json
+
+{
+  "email": "prospect@example.com",      // required
+  "name": "Jane Prospect",              // optional
+  "startsAt": "2026-12-10T15:00:00Z",   // required (ISO date-time)
+  "method": "VIDEO",                    // "VIDEO" or "PHONE"
+  "durationMin": 30,                     // optional (default 30)
+  "subject": "Listing consultation",    // optional label
+  "phone": "+1 555 0100",               // optional
+  "company": "Acme Corp",               // optional
+  "meetingUrl": "https://…",            // optional (video link)
+  "notes": "From their email…",         // optional
+  "mailbox": "andy@directlylisted.com"  // optional, for the activity log
+}`}</pre>
+          <p className="mt-2 text-xs text-navy-900/60">
+            The contact is created or matched by email. Re-sending the same
+            contact and start time returns the existing booking instead of a
+            duplicate. Test the connection with a GET to the same endpoint.
           </p>
         </details>
       </section>

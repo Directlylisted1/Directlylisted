@@ -202,6 +202,7 @@ model Offering {
   documents   OfferingDocument[]
   assets      CampaignAsset[]
   quotation   Quotation?
+  crmDeals    CrmDeal[]
 }
 
 // Campaign materials managed by the issuer / campaign manager:
@@ -364,6 +365,14 @@ enum CrmStage {
   LOST
 }
 
+enum DealStage {
+  LEAD
+  QUALIFIED
+  PROPOSAL
+  WON
+  LOST
+}
+
 enum AppointmentStatus {
   REQUESTED
   CONFIRMED
@@ -387,6 +396,39 @@ model CrmContact {
 
   appointments Appointment[]
   activities   CrmActivity[]
+  deals        CrmDeal[]
+  tasks        CrmTask[]
+}
+
+// A sales opportunity moving through the pipeline (the unit of the Deals board).
+model CrmDeal {
+  id         String      @id @default(cuid())
+  title      String
+  stage      DealStage   @default(LEAD)
+  valueUsd   Int?
+  notes      String?
+  contactId  String?
+  contact    CrmContact? @relation(fields: [contactId], references: [id], onDelete: SetNull)
+  offeringId String?
+  offering   Offering?   @relation(fields: [offeringId], references: [id], onDelete: SetNull)
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+
+  tasks CrmTask[]
+}
+
+// A to-do, optionally tied to a contact or deal.
+model CrmTask {
+  id        String      @id @default(cuid())
+  title     String
+  dueAt     DateTime?
+  done      Boolean     @default(false)
+  contactId String?
+  contact   CrmContact? @relation(fields: [contactId], references: [id], onDelete: SetNull)
+  dealId    String?
+  deal      CrmDeal?    @relation(fields: [dealId], references: [id], onDelete: Cascade)
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
 }
 
 model Appointment {
@@ -398,6 +440,8 @@ model Appointment {
   startsAt    DateTime
   durationMin Int               @default(30)
   status      AppointmentStatus @default(CONFIRMED)
+  // How the meeting happens: "VIDEO" or "PHONE".
+  method      String            @default("VIDEO")
   meetingUrl  String?
   message     String?
   createdAt   DateTime          @default(now())

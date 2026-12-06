@@ -2,6 +2,8 @@ import Link from "next/link";
 
 const TABS = [
   { href: "/admin/crm", label: "Overview" },
+  { href: "/admin/crm/deals", label: "Deals" },
+  { href: "/admin/crm/tasks", label: "Tasks" },
   { href: "/admin/crm/contacts", label: "Contacts" },
   { href: "/admin/crm/appointments", label: "Appointments" },
   { href: "/admin/crm/availability", label: "Availability" },

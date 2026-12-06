@@ -30,6 +30,21 @@ export const APPOINTMENT_TYPES: AppointmentType[] = [
 export const appointmentType = (id: string) =>
   APPOINTMENT_TYPES.find((t) => t.id === id);
 
+// Deal pipeline stages, in board order.
+export const DEAL_STAGES = ["LEAD", "QUALIFIED", "PROPOSAL", "WON", "LOST"] as const;
+export type DealStage = (typeof DEAL_STAGES)[number];
+
+export const DEAL_STAGE_LABELS: Record<DealStage, string> = {
+  LEAD: "Lead",
+  QUALIFIED: "Qualified",
+  PROPOSAL: "Proposal",
+  WON: "Won",
+  LOST: "Lost",
+};
+
+export const isDealStage = (value: string): value is DealStage =>
+  (DEAL_STAGES as readonly string[]).includes(value);
+
 export const CRM_STAGES = [
   "NEW",
   "CONTACTED",

@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { StatusBadge } from "@/components/AppShell";
 import { CRM_STAGES, STAGE_LABELS } from "@/lib/crm-types";
-import { addNote, updateStage } from "@/lib/crm-actions";
+import { addNote, createDeal, updateStage } from "@/lib/crm-actions";
 
 export default async function CrmContactDetail({
   params,
@@ -16,6 +16,7 @@ export default async function CrmContactDetail({
     include: {
       appointments: { orderBy: { startsAt: "desc" } },
       activities: { orderBy: { createdAt: "desc" } },
+      deals: { orderBy: { updatedAt: "desc" } },
     },
   });
   if (!contact) notFound();
@@ -78,6 +79,39 @@ export default async function CrmContactDetail({
                 ))}
               </ul>
             )}
+          </div>
+
+          {/* Deals */}
+          <div className="card">
+            <h3 className="mb-3 text-sm font-bold">Deals ({contact.deals.length})</h3>
+            {contact.deals.length > 0 && (
+              <ul className="mb-4 space-y-3">
+                {contact.deals.map((d) => (
+                  <li key={d.id} className="flex items-center justify-between rounded-xl border border-navy-900/10 p-3 text-sm">
+                    <div>
+                      <div className="font-medium">{d.title}</div>
+                      <div className="text-xs text-navy-900/70">
+                        {d.valueUsd ? `$${d.valueUsd.toLocaleString()}` : "No value"}
+                      </div>
+                    </div>
+                    <StatusBadge value={d.stage} />
+                  </li>
+                ))}
+              </ul>
+            )}
+            <form action={createDeal} className="flex items-end gap-2">
+              <input type="hidden" name="contactId" value={contact.id} />
+              <input type="hidden" name="next" value={`/admin/crm/contacts/${contact.id}`} />
+              <div className="flex-1">
+                <label htmlFor="cd-title" className="label">New deal</label>
+                <input id="cd-title" name="title" required className="input !py-2 text-sm" placeholder="Deal title" />
+              </div>
+              <div className="w-28">
+                <label htmlFor="cd-value" className="label">USD</label>
+                <input id="cd-value" name="valueUsd" type="number" min="0" className="input !py-2 text-sm" />
+              </div>
+              <button className="btn-dark !py-2 text-xs">Add</button>
+            </form>
           </div>
 
           {/* Add note */}

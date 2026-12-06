@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { db } from "./db";
 import { getCurrentUser } from "./session";
+import { isDealStage } from "./crm-types";
 
 async function requireAdmin() {
   const user = await getCurrentUser();
@@ -91,6 +92,98 @@ export async function importLeads() {
   }
   revalidatePath("/admin/crm");
   revalidatePath("/admin/crm/contacts");
+}
+
+// ---------------------------------------------------------------------------
+// ADMIN — deals
+// ---------------------------------------------------------------------------
+
+export async function createDeal(formData: FormData) {
+  await requireAdmin();
+  const title = String(formData.get("title") ?? "").trim();
+  if (!title) redirect("/admin/crm/deals");
+  const valueUsd = Number(formData.get("valueUsd") ?? "");
+  await db.crmDeal.create({
+    data: {
+      title,
+      valueUsd: Number.isFinite(valueUsd) && valueUsd > 0 ? Math.round(valueUsd) : null,
+      notes: String(formData.get("notes") ?? "").trim() || null,
+      contactId: String(formData.get("contactId") ?? "") || null,
+      offeringId: String(formData.get("offeringId") ?? "") || null,
+    },
+  });
+  revalidatePath("/admin/crm/deals");
+  revalidatePath("/admin/crm");
+  const next = String(formData.get("next") ?? "");
+  if (next.startsWith("/admin/crm")) revalidatePath(next);
+  redirect(next.startsWith("/admin/crm") ? next : "/admin/crm/deals");
+}
+
+export async function moveDealStage(formData: FormData) {
+  await requireAdmin();
+  const dealId = String(formData.get("dealId"));
+  const stage = String(formData.get("stage"));
+  if (!isDealStage(stage)) return; // reject unknown stages
+  const deal = await db.crmDeal.update({ where: { id: dealId }, data: { stage } });
+  if (deal.contactId) {
+    await db.crmActivity.create({
+      data: {
+        contactId: deal.contactId,
+        kind: "STAGE_CHANGE",
+        body: `Deal "${deal.title}" moved to ${stage}.`,
+      },
+    });
+  }
+  revalidatePath("/admin/crm/deals");
+  revalidatePath("/admin/crm");
+}
+
+export async function deleteDeal(formData: FormData) {
+  await requireAdmin();
+  const dealId = String(formData.get("dealId"));
+  await db.crmDeal.delete({ where: { id: dealId } }).catch(() => {});
+  revalidatePath("/admin/crm/deals");
+  revalidatePath("/admin/crm");
+}
+
+// ---------------------------------------------------------------------------
+// ADMIN — tasks
+// ---------------------------------------------------------------------------
+
+export async function createTask(formData: FormData) {
+  await requireAdmin();
+  const title = String(formData.get("title") ?? "").trim();
+  if (!title) redirect("/admin/crm/tasks");
+  const due = String(formData.get("dueAt") ?? "");
+  await db.crmTask.create({
+    data: {
+      title,
+      dueAt: due ? new Date(`${due}T12:00:00`) : null,
+      contactId: String(formData.get("contactId") ?? "") || null,
+      dealId: String(formData.get("dealId") ?? "") || null,
+    },
+  });
+  revalidatePath("/admin/crm/tasks");
+  revalidatePath("/admin/crm");
+  redirect("/admin/crm/tasks");
+}
+
+export async function toggleTask(formData: FormData) {
+  await requireAdmin();
+  const taskId = String(formData.get("taskId"));
+  const task = await db.crmTask.findUnique({ where: { id: taskId } });
+  if (!task) return;
+  await db.crmTask.update({ where: { id: taskId }, data: { done: !task.done } });
+  revalidatePath("/admin/crm/tasks");
+  revalidatePath("/admin/crm");
+}
+
+export async function deleteTask(formData: FormData) {
+  await requireAdmin();
+  const taskId = String(formData.get("taskId"));
+  await db.crmTask.delete({ where: { id: taskId } }).catch(() => {});
+  revalidatePath("/admin/crm/tasks");
+  revalidatePath("/admin/crm");
 }
 
 // ---------------------------------------------------------------------------

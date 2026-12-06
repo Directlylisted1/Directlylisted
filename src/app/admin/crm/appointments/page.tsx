@@ -28,7 +28,9 @@ export default async function CrmAppointmentsPage() {
             weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit",
           })}
         </div>
-        <div className="text-xs text-navy-900/70">{a.durationMin} min · {a.typeLabel}</div>
+        <div className="text-xs text-navy-900/70">
+          {a.method === "PHONE" ? "📞 Phone" : "🎥 Video"} · {a.durationMin} min · {a.typeLabel}
+        </div>
       </td>
       <td className="px-5 py-3">
         <Link href={`/admin/crm/contacts/${a.contactId}`} className="font-medium text-brand-600">
