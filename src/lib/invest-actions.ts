@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { db } from "./db";
 import { getCurrentUser, getActiveRole } from "./session";
-import { sendAgreement } from "./adobe-sign";
+import { isDirectSignConfigured, sendFromTemplate } from "./directsign";
 import { allowedPaymentMethods, chargeCardWith, resolveInvestmentBraintree } from "./payments";
 
 export async function startInvestment(formData: FormData) {
@@ -64,23 +64,48 @@ export async function sendInvestmentDocs(formData: FormData) {
   if (!investment || investment.investorId !== user.id) redirect("/portal");
   if (investment.agreement) redirect(`/portal/investments/${id}`);
 
-  const result = await sendAgreement({
-    name: `${investment.offering.name} — Subscription Agreement`,
-    signerEmail: user.email,
-    signerName: `${user.firstName} ${user.lastName}`,
-    libraryDocumentId: investment.offering.acrobatTemplateId,
-    // Create the agreement inside the issuer's isolated Adobe Sign group.
-    groupId: investment.offering.issuer.adobeGroupId,
+  const issuer = investment.offering.issuer;
+  const issuerUser = await db.user.findUnique({ where: { id: issuer.userId } });
+  // DirectSign emails the signed PDF to the signer, these CCs, and the
+  // sending account when the envelope completes.
+  const copyRecipients = [
+    ...(issuer.directsignEmail || issuerUser?.email
+      ? [
+          {
+            email: issuer.directsignEmail || issuerUser!.email,
+            name: issuer.companyName,
+          },
+        ]
+      : []),
+    ...(issuer.advisorEmail
+      ? [{ email: issuer.advisorEmail, name: "Designated Advisor" }]
+      : []),
+  ];
+  // Without a template the live API has nothing to send; simulation still
+  // works so the flow stays testable before templates are assigned.
+  if (!investment.offering.directsignTemplateId && (await isDirectSignConfigured())) {
+    redirect(`/portal/investments/${id}?error=notemplate`);
+  }
+
+  const result = await sendFromTemplate({
+    templateId: investment.offering.directsignTemplateId ?? "",
+    title: `${investment.offering.name} — Subscription Agreement`,
+    signer: { email: user.email, name: `${user.firstName} ${user.lastName}` },
+    copyRecipients,
+    metadata: {
+      investmentId: id,
+      offeringId: investment.offeringId,
+      issuerId: issuer.id,
+    },
   });
 
   await db.$transaction([
     db.agreement.create({
       data: {
         investmentId: id,
-        acrobatAgreementId: result.agreementId,
+        envelopeId: result.envelopeId,
         name: `${investment.offering.name} — Subscription Agreement`,
         status: "OUT_FOR_SIGNATURE",
-        signingUrl: result.signingUrl,
       },
     }),
     db.investment.update({ where: { id }, data: { status: "DOCS_SENT" } }),
@@ -89,7 +114,7 @@ export async function sendInvestmentDocs(formData: FormData) {
   redirect(`/portal/investments/${id}`);
 }
 
-/** Marks docs signed. In production this is driven by an Acrobat Sign webhook;
+/** Marks docs signed. In production this is driven by the DirectSign webhook;
  * in simulation mode the investor confirms after signing. */
 export async function confirmDocsSigned(formData: FormData) {
   const user = await getCurrentUser();

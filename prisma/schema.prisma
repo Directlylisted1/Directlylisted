@@ -146,6 +146,19 @@ model IssuerProfile {
   braintreePrivateKey  String?
   braintreeEnvironment String? // "sandbox" | "production"
 
+  // --- Stripe placeholders (parity with Braintree) --------------------------
+  stripePublishableKey String?
+  stripeSecretKey      String?
+  // Which provider this issuer chose: "braintree" | "stripe".
+  paymentProvider      String?
+
+  // --- DirectSign instance link ---------------------------------------------
+  // The issuer's own DirectSign account (their "instance"): the email the
+  // account was created with, used to match envelopes and reports. The
+  // advisor gets a CC copy of every completed agreement.
+  directsignEmail String?
+  advisorEmail    String?
+
   offerings   Offering[]
   quotations  Quotation[]
 }
@@ -179,6 +192,7 @@ model Offering {
   maxInvestment   Float?
   exemptionNote   String? // issuer's exemption the platform relies on
   acrobatTemplateId String? // Acrobat Sign library document id for subscription agreement
+  directsignTemplateId String? // DirectSign template id for the subscription agreement
   opensAt         DateTime?
   closesAt        DateTime?
   createdAt       DateTime       @default(now())
@@ -272,6 +286,10 @@ model Agreement {
   investmentId     String          @unique
   investment       Investment      @relation(fields: [investmentId], references: [id], onDelete: Cascade)
   acrobatAgreementId String?
+  // DirectSign envelope behind this agreement, set when it is sent.
+  envelopeId       String?         @unique
+  // Charge taken through DirectSign for this agreement, from the webhook.
+  chargeAmountCents Int?
   name             String
   status           AgreementStatus @default(CREATED)
   signingUrl       String?

@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { db } from "./db";
 import { getCurrentUser } from "./session";
-import { getAgreementStatus } from "./adobe-sign";
+import { getEnvelope } from "./directsign";
 import { SMTP_KEYS, sendTestEmail } from "./mailer";
 import { BLOG_API_TOKEN_KEY } from "./blog-api";
 import crypto from "crypto";
@@ -15,30 +15,38 @@ async function requireAdmin() {
   return user;
 }
 
-/** Save (or rotate) the Adobe Acrobat Sign / Enterprise API connection. */
-export async function saveAdobeConfig(formData: FormData) {
+/** Save (or rotate) the DirectSign API connection. */
+export async function saveDirectSignConfig(formData: FormData) {
   await requireAdmin();
   const baseUrl = String(formData.get("baseUrl") ?? "").trim();
-  const key = String(formData.get("integrationKey") ?? "").trim();
-  const mode = String(formData.get("mode") ?? "teams") === "enterprise" ? "enterprise" : "teams";
+  const key = String(formData.get("apiKey") ?? "").trim();
+  const webhookSecret = String(formData.get("webhookSecret") ?? "").trim();
 
   const upsert = (k: string, v: string) =>
     db.siteSetting.upsert({ where: { key: k }, update: { value: v }, create: { key: k, value: v } });
 
-  if (baseUrl) await upsert("adobe_sign_base_url", baseUrl);
-  // Only overwrite the key when a new value is supplied (keeps it on blank submit).
-  if (key) await upsert("adobe_sign_integration_key", key);
-  await upsert("adobe_sign_mode", mode);
+  if (baseUrl) await upsert("directsign_base_url", baseUrl);
+  // Only overwrite secrets when a new value is supplied (keeps them on blank submit).
+  if (key) await upsert("directsign_api_key", key);
+  if (webhookSecret) await upsert("directsign_webhook_secret", webhookSecret);
 
   revalidatePath("/admin/integrations");
-  redirect("/admin/integrations?saved=1");
+  redirect("/admin/integrations?saved=directsign");
 }
 
-/** Disconnect Adobe Sign (back to simulation / env fallback). */
-export async function disconnectAdobe() {
+/** Disconnect DirectSign (back to simulation / env fallback). */
+export async function disconnectDirectSign() {
   await requireAdmin();
   await db.siteSetting.deleteMany({
-    where: { key: { in: ["adobe_sign_base_url", "adobe_sign_integration_key", "adobe_sign_mode"] } },
+    where: {
+      key: {
+        in: [
+          "directsign_base_url",
+          "directsign_api_key",
+          "directsign_webhook_secret",
+        ],
+      },
+    },
   });
   revalidatePath("/admin/integrations");
 }
@@ -116,21 +124,25 @@ export async function revokeBlogApiToken() {
   revalidatePath("/admin/integrations");
 }
 
-/** Pull the latest status of one agreement from Acrobat Sign and store it. */
+/** Pull the latest status of one agreement from DirectSign and store it. */
 export async function refreshAgreement(formData: FormData) {
   await requireAdmin();
   const agreementId = String(formData.get("agreementId"));
   const agreement = await db.agreement.findUnique({ where: { id: agreementId } });
-  if (!agreement?.acrobatAgreementId) return;
+  // Legacy Acrobat-only rows have no envelope to ask about.
+  if (!agreement?.envelopeId) return;
 
   try {
-    const status = await getAgreementStatus(agreement.acrobatAgreementId);
-    const signed = ["SIGNED", "APPROVED", "COMPLETED"].includes(status.toUpperCase());
+    const envelope = await getEnvelope(agreement.envelopeId);
+    const signed = envelope.status === "completed";
     await db.agreement.update({
       where: { id: agreementId },
       data: {
         status: signed ? "SIGNED" : "OUT_FOR_SIGNATURE",
         signedAt: signed ? (agreement.signedAt ?? new Date()) : agreement.signedAt,
+        ...(envelope.payment
+          ? { chargeAmountCents: envelope.payment.amountCents }
+          : {}),
       },
     });
     if (signed) {

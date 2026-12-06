@@ -150,15 +150,30 @@ export async function setLeadStatus(formData: FormData) {
   revalidatePath("/admin/leads");
 }
 
-/**
- * Admin assigns (or clears) an issuer's isolated Adobe Sign group id. Agreements
- * for that issuer's offerings are then created inside their branded group.
- */
-export async function setIssuerAdobeGroup(formData: FormData) {
+/** Link an issuer to their DirectSign instance and designated advisor. */
+export async function setIssuerDirectSignInfo(formData: FormData) {
   await requireAdmin();
   const issuerId = String(formData.get("issuerId"));
-  const adobeGroupId = String(formData.get("adobeGroupId") ?? "").trim() || null;
-  await db.issuerProfile.update({ where: { id: issuerId }, data: { adobeGroupId } });
+  const directsignEmail =
+    String(formData.get("directsignEmail") ?? "").trim() || null;
+  const advisorEmail = String(formData.get("advisorEmail") ?? "").trim() || null;
+  await db.issuerProfile.update({
+    where: { id: issuerId },
+    data: { advisorEmail, directsignEmail },
+  });
+  revalidatePath("/admin/integrations");
+}
+
+/** Set the DirectSign template an offering's subscription agreement uses. */
+export async function setOfferingDirectSignTemplate(formData: FormData) {
+  await requireAdmin();
+  const offeringId = String(formData.get("offeringId"));
+  const directsignTemplateId =
+    String(formData.get("directsignTemplateId") ?? "").trim() || null;
+  await db.offering.update({
+    where: { id: offeringId },
+    data: { directsignTemplateId },
+  });
   revalidatePath("/admin/integrations");
 }
 

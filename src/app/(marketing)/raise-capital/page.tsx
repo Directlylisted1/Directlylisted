@@ -25,7 +25,7 @@ export default function RaiseCapitalPage() {
         <div className="grid gap-6 md:grid-cols-4">
           {[
             ["Tell us about your deal", "Share your company, capital target, and timeline through our intake form."],
-            ["Receive your quotation", "A flat platform fee + equity grant at signing, quoted per deal. Sign via Acrobat Sign."],
+            ["Receive your quotation", "A flat platform fee + equity grant at signing, quoted per deal. Sign via DirectSign."],
             ["Launch on the platform", "Your offering page goes live with investor onboarding, eSign, and integrated payments."],
             ["Close and beyond", "Countersign subscriptions, reconcile funds, and pair with an ELOC for capital on demand."],
           ].map(([t, b], i) => (

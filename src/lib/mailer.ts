@@ -121,6 +121,11 @@ async function send(opts: {
   }
 }
 
+/** Generic back-office notification to the configured notify inbox. */
+export async function notifyAdmin(subject: string, text: string) {
+  return send({ subject, text });
+}
+
 /** Admin connectivity check: send a real test message to the notify address. */
 export async function sendTestEmail(): Promise<{ sent: boolean; error?: string; to: string }> {
   const cfg = await getMailConfig();

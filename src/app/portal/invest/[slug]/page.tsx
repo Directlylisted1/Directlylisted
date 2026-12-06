@@ -71,7 +71,7 @@ export default async function InvestPage({
             amounts under ${CARD_LIMIT_USD.toLocaleString()}, or by ACH or wire
             transfer straight to the issuer&apos;s bank account for $
             {CARD_LIMIT_USD.toLocaleString()} or more. You&apos;ll sign your
-            subscription agreement electronically via Adobe Acrobat Sign before
+            subscription agreement electronically via DirectSign before
             payment.
           </div>
           <button className="btn-primary w-full">Continue</button>

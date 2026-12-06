@@ -14,7 +14,7 @@ import {
   investmentBraintreeReady,
   CARD_LIMIT_USD,
 } from "@/lib/payments";
-import { isAdobeSignConfigured } from "@/lib/adobe-sign";
+import { isDirectSignConfigured } from "@/lib/directsign";
 
 const STEP_ORDER = [
   "STARTED",
@@ -44,7 +44,7 @@ export default async function InvestmentDetail({
   const signStep = stepIdx < 2;
   const payStep = stepIdx === 2;
   const done = stepIdx >= 4;
-  const adobeConfigured = await isAdobeSignConfigured();
+  const directsignConfigured = await isDirectSignConfigured();
   const braintreeReady = await investmentBraintreeReady(id);
 
   return (
@@ -84,22 +84,23 @@ export default async function InvestmentDetail({
         </ol>
       </div>
 
-      {/* STEP 1 — eSign via Acrobat Sign */}
+      {/* STEP 1 — eSign via DirectSign */}
       {signStep && (
         <div className="card space-y-4 !p-8">
           <h2 className="text-lg font-bold">Step 1 — Sign Your Subscription Agreement</h2>
           <p className="text-sm text-navy-900/60">
             Your subscription documents are executed electronically through
-            Adobe Acrobat Sign with a full audit trail.
+            DirectSign with a full audit trail. You&apos;ll receive the signing
+            invitation by email, and everyone gets a PDF copy once completed.
           </p>
           {!investment.agreement ? (
             <form action={sendInvestmentDocs}>
               <input type="hidden" name="investmentId" value={id} />
               <button className="btn-dark w-full">Send Documents for Signature</button>
-              {!adobeConfigured && (
+              {!directsignConfigured && (
                 <p className="mt-3 rounded-lg bg-amber-50 p-3 text-xs text-amber-800">
-                  Acrobat Sign integration key not configured — signature will
-                  be simulated for development.
+                  DirectSign API key not configured — signature will be
+                  simulated for development.
                 </p>
               )}
             </form>
@@ -109,17 +110,11 @@ export default async function InvestmentDetail({
                 <span className="font-medium">{investment.agreement.name}</span>
                 <StatusBadge value={investment.agreement.status} />
               </div>
-              {investment.agreement.signingUrl && (
-                <a
-                  href={investment.agreement.signingUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn-primary w-full"
-                >
-                  Open Signing Session
-                  <span className="sr-only"> (opens in a new tab)</span>
-                </a>
-              )}
+              <p className="text-xs text-navy-900/60">
+                Check your email ({investment.agreement.status === "SIGNED"
+                  ? "signed — thank you"
+                  : "the DirectSign invitation has your signing link"}).
+              </p>
               <form action={confirmDocsSigned}>
                 <input type="hidden" name="investmentId" value={id} />
                 <button className="btn-outline w-full">I&apos;ve Signed — Continue</button>

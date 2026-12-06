@@ -2,6 +2,7 @@ import { db } from "@/lib/db";
 import { StatusBadge } from "@/components/AppShell";
 import { getMailConfig } from "@/lib/mailer";
 import { getBlogApiToken } from "@/lib/blog-api";
+import { getDirectSignConfig, pingDirectSign } from "@/lib/directsign";
 import {
   refreshAgreement,
   saveSmtpConfig,
@@ -9,8 +10,13 @@ import {
   sendSmtpTest,
   generateBlogApiToken,
   revokeBlogApiToken,
+  saveDirectSignConfig,
+  disconnectDirectSign,
 } from "@/lib/integration-actions";
-import { setIssuerAdobeGroup } from "@/lib/admin-actions";
+import {
+  setIssuerDirectSignInfo,
+  setOfferingDirectSignTemplate,
+} from "@/lib/admin-actions";
 
 export default async function AdminIntegrationsPage({
   searchParams,
@@ -18,26 +24,62 @@ export default async function AdminIntegrationsPage({
   searchParams: Promise<{ saved?: string; test?: string; to?: string; msg?: string }>;
 }) {
   const { saved, test, to, msg } = await searchParams;
-  const [mailCfg, blogToken, agreements, issuers] = await Promise.all([
+  const [mailCfg, blogToken, dsConfig, agreements, issuers] = await Promise.all([
     getMailConfig(),
     getBlogApiToken(),
+    getDirectSignConfig(),
     db.agreement.findMany({
-      include: { investment: { include: { offering: true, investor: true } } },
+      include: {
+        investment: {
+          include: { offering: { include: { issuer: true } }, investor: true },
+        },
+      },
       orderBy: { createdAt: "desc" },
     }),
     db.issuerProfile.findMany({
-      include: { user: true, _count: { select: { offerings: true } } },
+      include: {
+        user: true,
+        offerings: {
+          select: { id: true, name: true, directsignTemplateId: true },
+          orderBy: { createdAt: "desc" },
+        },
+      },
       orderBy: { companyName: "asc" },
     }),
   ]);
   const mailReady = mailCfg.configured;
   const notifyEmail = mailCfg.notifyTo;
+  const dsPing = dsConfig.configured ? await pingDirectSign() : null;
+
+  // Per-issuer totals for the signed-templates report.
+  const issuerTotals = new Map<
+    string,
+    { charged: number; company: string; signed: number; total: number }
+  >();
+  for (const a of agreements) {
+    const issuer = a.investment.offering.issuer;
+    const entry = issuerTotals.get(issuer.id) ?? {
+      charged: 0,
+      company: issuer.companyName,
+      signed: 0,
+      total: 0,
+    };
+    entry.total += 1;
+    if (a.status === "SIGNED") entry.signed += 1;
+    entry.charged += a.chargeAmountCents ?? 0;
+    issuerTotals.set(issuer.id, entry);
+  }
 
   return (
     <div className="space-y-10">
       {saved === "smtp" && (
         <p role="status" className="rounded-lg bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
           Email (SMTP) connection saved.
+        </p>
+      )}
+      {saved === "directsign" && (
+        <p role="status" className="rounded-lg bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+          DirectSign connection saved.
         </p>
       )}
       {test === "ok" && (
@@ -52,6 +94,22 @@ export default async function AdminIntegrationsPage({
       )}
       {/* Connection status */}
       <div className="grid gap-6 md:grid-cols-3">
+        <div className="card">
+          <div className="mb-2 flex items-center justify-between">
+            <h2 className="font-bold">DirectSign</h2>
+            <StatusBadge value={dsConfig.configured ? "CONFIRMED" : "NOT_STARTED"} />
+          </div>
+          <p className="text-sm text-navy-900/70">
+            {dsConfig.configured
+              ? dsPing?.ok
+                ? `Connected to ${dsConfig.baseUrl}.`
+                : `Configured, but the live check failed: ${dsPing?.detail ?? "unknown"}`
+              : "Not connected — agreements run in simulation mode."}
+          </p>
+          <p className="mt-1 text-xs text-navy-900/60">
+            Templates, signatures, and investor payments run through DirectSign.
+          </p>
+        </div>
         <div className="card">
           <div className="mb-2 flex items-center justify-between">
             <h2 className="font-bold">Email Notifications</h2>
@@ -69,6 +127,74 @@ export default async function AdminIntegrationsPage({
           </p>
         </div>
       </div>
+
+      {/* DirectSign connection form */}
+      <section className="card !p-8">
+        <h2 className="mb-1 text-xl font-bold">Connect DirectSign</h2>
+        <p className="mb-5 text-sm text-navy-900/70">
+          Directly Listed sends subscription agreements through{" "}
+          <a
+            href={dsConfig.baseUrl || "https://directsign.io"}
+            className="font-semibold text-brand-600"
+            target="_blank"
+            rel="noreferrer"
+          >
+            DirectSign
+          </a>{" "}
+          templates. Create an API key in DirectSign under Settings, API, and a
+          webhook (pointed at{" "}
+          <code className="rounded bg-brand-50 px-1 text-xs">
+            https://www.directlylisted.com/api/directsign/webhook
+          </code>
+          ) under Settings, Webhooks, then paste both here. Keys are stored in
+          the back office, never in source code. Issuers connect their own
+          Stripe or Braintree keys inside DirectSign; each charge settles to
+          the issuer&apos;s own account.
+        </p>
+        <form action={saveDirectSignConfig} className="grid gap-4 sm:grid-cols-3">
+          <div>
+            <label htmlFor="ds-base" className="label">Base URL</label>
+            <input
+              id="ds-base"
+              name="baseUrl"
+              defaultValue={dsConfig.baseUrl}
+              className="input"
+              placeholder="https://directsign.io"
+              autoComplete="off"
+            />
+          </div>
+          <div>
+            <label htmlFor="ds-key" className="label">API key</label>
+            <input
+              id="ds-key"
+              name="apiKey"
+              type="password"
+              className="input"
+              placeholder={dsConfig.configured ? "•••••••• (leave blank to keep current)" : "sdk_..."}
+              autoComplete="off"
+            />
+          </div>
+          <div>
+            <label htmlFor="ds-secret" className="label">Webhook secret</label>
+            <input
+              id="ds-secret"
+              name="webhookSecret"
+              type="password"
+              className="input"
+              placeholder={dsConfig.webhookSecret ? "•••••••• (leave blank to keep current)" : "whsec_..."}
+              autoComplete="off"
+            />
+          </div>
+          <div className="flex flex-wrap gap-3 sm:col-span-3">
+            <button className="btn-dark">Save DirectSign Connection</button>
+            {dsConfig.configured && (
+              <button formAction={disconnectDirectSign} className="btn-outline">
+                Disconnect
+              </button>
+            )}
+          </div>
+        </form>
+      </section>
 
       {/* Email (SMTP) connection form */}
       <section className="card !p-8">
@@ -221,23 +347,24 @@ Content-Type: application/json
         </details>
       </section>
 
-      {/* Per-issuer multi-tenant groups: payment routing + Adobe Sign group */}
+      {/* Per-issuer instances: payment provider + DirectSign link */}
       <section>
-        <h2 className="mb-1 text-xl font-bold">Issuer Groups — Payments &amp; eSign ({issuers.length})</h2>
+        <h2 className="mb-1 text-xl font-bold">Issuer Groups — Payments &amp; DirectSign ({issuers.length})</h2>
         <p className="mb-4 text-sm text-navy-900/70">
-          Each issuer connects their own merchant account (funds settle directly to
-          the issuer — no platform custody) and is assigned an isolated Adobe
-          Acrobat Sign group. Issuers enter their own payment keys from their
-          account; assign the Adobe group id here.
+          Each issuer is their own DirectSign instance: they connect their own
+          Stripe and/or Braintree keys inside DirectSign, so funds settle
+          directly to the issuer — no platform custody. Link each issuer&apos;s
+          DirectSign account email and designated advisor here, and set the
+          DirectSign template each offering&apos;s subscription agreement uses.
         </p>
         <div className="card overflow-x-auto !p-0">
           <table className="w-full text-sm">
             <thead className="border-b border-navy-900/10 text-left text-xs uppercase text-navy-900/70">
               <tr>
                 <th scope="col" className="px-5 py-3">Issuer</th>
-                <th scope="col" className="px-5 py-3">Offerings</th>
-                <th scope="col" className="px-5 py-3">Payments</th>
-                <th scope="col" className="px-5 py-3">Adobe Sign group id</th>
+                <th scope="col" className="px-5 py-3">Provider</th>
+                <th scope="col" className="px-5 py-3">DirectSign account &amp; advisor</th>
+                <th scope="col" className="px-5 py-3">Offering templates</th>
               </tr>
             </thead>
             <tbody>
@@ -245,33 +372,73 @@ Content-Type: application/json
                 const btReady = Boolean(
                   iss.braintreeMerchantId && iss.braintreePublicKey && iss.braintreePrivateKey,
                 );
+                const provider =
+                  iss.paymentProvider ?? (btReady ? "braintree" : null);
                 return (
                   <tr key={iss.id} className="border-b border-navy-900/5 align-top">
                     <td className="px-5 py-3">
                       <div className="font-medium">{iss.companyName}</div>
                       <div className="text-xs text-navy-900/60">{iss.user.email}</div>
+                      <div className="mt-1 text-xs text-navy-900/60">
+                        {iss.offerings.length} offering{iss.offerings.length === 1 ? "" : "s"}
+                      </div>
                     </td>
-                    <td className="px-5 py-3">{iss._count.offerings}</td>
                     <td className="px-5 py-3">
-                      <StatusBadge value={btReady ? "CONFIRMED" : "NOT_STARTED"} />
-                      {btReady && (
-                        <div className="mt-1 text-xs text-navy-900/60">
-                          {iss.braintreeEnvironment ?? "sandbox"}
-                        </div>
+                      {provider ? (
+                        <span className="inline-block rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold capitalize text-brand-700">
+                          {provider}
+                        </span>
+                      ) : (
+                        <StatusBadge value="NOT_STARTED" />
                       )}
                     </td>
                     <td className="px-5 py-3">
-                      <form action={setIssuerAdobeGroup} className="flex items-center gap-2">
+                      <form action={setIssuerDirectSignInfo} className="flex flex-col gap-2">
                         <input type="hidden" name="issuerId" value={iss.id} />
                         <input
-                          name="adobeGroupId"
-                          defaultValue={iss.adobeGroupId ?? ""}
-                          aria-label={`Adobe Sign group id for ${iss.companyName}`}
-                          className="input !w-44 !py-2 text-xs"
-                          placeholder="group id"
+                          name="directsignEmail"
+                          defaultValue={iss.directsignEmail ?? ""}
+                          aria-label={`DirectSign account email for ${iss.companyName}`}
+                          className="input !w-52 !py-2 text-xs"
+                          placeholder="DirectSign account email"
+                          type="email"
                         />
-                        <button className="btn-outline !px-4 !py-2 text-[11px]">Save</button>
+                        <input
+                          name="advisorEmail"
+                          defaultValue={iss.advisorEmail ?? ""}
+                          aria-label={`Advisor email for ${iss.companyName}`}
+                          className="input !w-52 !py-2 text-xs"
+                          placeholder="Advisor email (gets signed PDFs)"
+                          type="email"
+                        />
+                        <button className="btn-outline self-start !px-4 !py-2 text-[11px]">Save</button>
                       </form>
+                    </td>
+                    <td className="px-5 py-3">
+                      {iss.offerings.length === 0 ? (
+                        <span className="text-xs text-navy-900/60">No offerings.</span>
+                      ) : (
+                        <div className="space-y-2">
+                          {iss.offerings.map((off) => (
+                            <form
+                              key={off.id}
+                              action={setOfferingDirectSignTemplate}
+                              className="flex items-center gap-2"
+                            >
+                              <input type="hidden" name="offeringId" value={off.id} />
+                              <span className="w-28 truncate text-xs" title={off.name}>{off.name}</span>
+                              <input
+                                name="directsignTemplateId"
+                                defaultValue={off.directsignTemplateId ?? ""}
+                                aria-label={`DirectSign template id for ${off.name}`}
+                                className="input !w-40 !py-2 text-xs"
+                                placeholder="template id"
+                              />
+                              <button className="btn-outline !px-3 !py-2 text-[11px]">Save</button>
+                            </form>
+                          ))}
+                        </div>
+                      )}
                     </td>
                   </tr>
                 );
@@ -284,42 +451,78 @@ Content-Type: application/json
         </div>
       </section>
 
-      {/* All agreements across the platform */}
+      {/* Full report: every signed template and charge, with per-issuer totals */}
       <section>
-        <h2 className="mb-4 text-xl font-bold">eSign Agreements — All Offerings ({agreements.length})</h2>
+        <h2 className="mb-4 text-xl font-bold">Signed Templates &amp; Charges ({agreements.length})</h2>
+        {issuerTotals.size > 0 && (
+          <div className="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {[...issuerTotals.values()].map((t) => (
+              <div key={t.company} className="card !p-4">
+                <div className="text-sm font-semibold">{t.company}</div>
+                <div className="mt-1 text-xs text-navy-900/70">
+                  {t.signed} of {t.total} signed
+                  {" · "}
+                  {(t.charged / 100).toLocaleString("en-US", {
+                    style: "currency",
+                    currency: "USD",
+                  })}{" "}
+                  charged
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
         <div className="card overflow-x-auto !p-0">
           <table className="w-full text-sm">
             <thead className="border-b border-navy-900/10 text-left text-xs uppercase text-navy-900/70">
               <tr>
-                <th scope="col" className="px-5 py-3">Agreement</th>
+                <th scope="col" className="px-5 py-3">Template / Agreement</th>
                 <th scope="col" className="px-5 py-3">Offering</th>
+                <th scope="col" className="px-5 py-3">Issuer</th>
                 <th scope="col" className="px-5 py-3">Signer</th>
-                <th scope="col" className="px-5 py-3">Acrobat ID</th>
                 <th scope="col" className="px-5 py-3">Status</th>
+                <th scope="col" className="px-5 py-3">Signed</th>
+                <th scope="col" className="px-5 py-3">Charge</th>
                 <th scope="col" className="px-5 py-3">Actions</th>
               </tr>
             </thead>
             <tbody>
               {agreements.map((a) => (
                 <tr key={a.id} className="border-b border-navy-900/5">
-                  <td className="px-5 py-3">{a.name}</td>
+                  <td className="px-5 py-3">
+                    <div>{a.name}</div>
+                    <div className="text-xs text-navy-900/60">
+                      {a.envelopeId ?? a.acrobatAgreementId ?? "—"}
+                    </div>
+                  </td>
                   <td className="px-5 py-3">{a.investment.offering.name}</td>
+                  <td className="px-5 py-3">{a.investment.offering.issuer.companyName}</td>
                   <td className="px-5 py-3">
                     <div>{a.investment.investor.firstName} {a.investment.investor.lastName}</div>
                     <div className="text-xs text-navy-900/60">{a.investment.investor.email}</div>
                   </td>
-                  <td className="px-5 py-3 text-xs">{a.acrobatAgreementId ?? "—"}</td>
                   <td className="px-5 py-3"><StatusBadge value={a.status} /></td>
+                  <td className="px-5 py-3 text-xs">
+                    {a.signedAt ? a.signedAt.toLocaleDateString("en-US") : "—"}
+                  </td>
+                  <td className="px-5 py-3 text-xs">
+                    {a.chargeAmountCents != null
+                      ? (a.chargeAmountCents / 100).toLocaleString("en-US", {
+                          style: "currency",
+                          currency: "USD",
+                        })
+                      : "—"}
+                  </td>
                   <td className="px-5 py-3">
                     <form action={refreshAgreement}>
                       <input type="hidden" name="agreementId" value={a.id} />
-                      <button className="btn-outline !px-4 !py-2 text-[11px]">Refresh status</button>
+                      <button className="btn-outline !px-4 !py-2 text-[11px]">Refresh</button>
                     </form>
                   </td>
                 </tr>
               ))}
               {agreements.length === 0 && (
-                <tr><td colSpan={6} className="px-5 py-8 text-center text-navy-900/70">No agreements yet.</td></tr>
+                <tr><td colSpan={8} className="px-5 py-8 text-center text-navy-900/70">No agreements yet.</td></tr>
               )}
             </tbody>
           </table>

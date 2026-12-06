@@ -164,7 +164,7 @@ const INVESTOR_FAQ_DEFS: FaqCategoryDef[] = [
         id: "how-do-documents-get-signed",
         question: "How are the investment documents signed?",
         answerText:
-          "Subscription agreements are executed electronically through Adobe Acrobat Sign with a complete audit trail. After you sign, the issuer reviews and, if it accepts your subscription, countersigns and closes it — at which point you receive the fully executed copy for your records.",
+          "Subscription agreements are executed electronically through DirectSign with a complete audit trail. After you sign, the issuer reviews and, if it accepts your subscription, countersigns and closes it — at which point you receive the fully executed copy for your records.",
       },
       {
         id: "how-can-i-view-status",

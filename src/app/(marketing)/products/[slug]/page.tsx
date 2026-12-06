@@ -141,7 +141,7 @@ export default async function ProductPage({
                   </p>
                   <p>
                     <strong>eSignature execution.</strong> Subscription agreements
-                    and engagement letters are executed through Adobe Acrobat Sign
+                    and engagement letters are executed through DirectSign
                     with full audit trails.
                   </p>
                   <p>
@@ -185,7 +185,7 @@ export default async function ProductPage({
                   </p>
                   <p>
                     <strong>eSignature execution.</strong> Subscription agreements
-                    and engagement letters are executed through Adobe Acrobat Sign
+                    and engagement letters are executed through DirectSign
                     with full audit trails.
                   </p>
                   <p>
