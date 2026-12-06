@@ -115,10 +115,17 @@ export default async function InvestmentDetail({
                   ? "signed — thank you"
                   : "the DirectSign invitation has your signing link"}).
               </p>
-              <form action={confirmDocsSigned}>
-                <input type="hidden" name="investmentId" value={id} />
-                <button className="btn-outline w-full">I&apos;ve Signed — Continue</button>
-              </form>
+              {directsignConfigured ? (
+                <p className="rounded-lg bg-brand-50 p-3 text-xs text-navy-900/70">
+                  This page updates automatically once DirectSign confirms your
+                  signature.
+                </p>
+              ) : (
+                <form action={confirmDocsSigned}>
+                  <input type="hidden" name="investmentId" value={id} />
+                  <button className="btn-outline w-full">I&apos;ve Signed — Continue</button>
+                </form>
+              )}
             </div>
           )}
         </div>

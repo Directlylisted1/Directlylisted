@@ -439,8 +439,11 @@ Content-Type: application/json
           Each issuer is their own DirectSign instance: they connect their own
           Stripe and/or Braintree keys inside DirectSign, so funds settle
           directly to the issuer — no platform custody. Link each issuer&apos;s
-          DirectSign account email and designated advisor here, and set the
-          DirectSign template each offering&apos;s subscription agreement uses.
+          DirectSign account email, designated advisor, and DirectSign API key
+          here (with the key set, their envelopes send from their own account
+          and charges settle through their keys; without it, envelopes send
+          from the platform account and its payment keys). Set the DirectSign
+          template each offering&apos;s subscription agreement uses.
         </p>
         <div className="card overflow-x-auto !p-0">
           <table className="w-full text-sm">
@@ -495,6 +498,18 @@ Content-Type: application/json
                           className="input !w-52 !py-2 text-xs"
                           placeholder="Advisor email (gets signed PDFs)"
                           type="email"
+                        />
+                        <input
+                          name="directsignApiKey"
+                          aria-label={`DirectSign API key for ${iss.companyName}`}
+                          className="input !w-52 !py-2 text-xs"
+                          placeholder={
+                            iss.directsignApiKey
+                              ? "API key set — blank keeps it, \"clear\" removes"
+                              : "DirectSign API key (sdk_…)"
+                          }
+                          type="password"
+                          autoComplete="off"
                         />
                         <button className="btn-outline self-start !px-4 !py-2 text-[11px]">Save</button>
                       </form>

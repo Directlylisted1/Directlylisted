@@ -94,7 +94,9 @@ export async function POST(req: Request) {
   // Idempotent: a re-delivered event changes nothing.
   if (agreement.status === target) return Response.json({ received: true });
 
-  const charge = event.data?.envelope?.payments?.[0]?.amountCents;
+  // Only money actually collected counts as the charge.
+  const charge = event.data?.envelope?.payments?.find((p) => p.status === "paid")
+    ?.amountCents;
   await db.$transaction([
     db.agreement.update({
       where: { id: agreement.id },

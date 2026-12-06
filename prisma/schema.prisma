@@ -151,6 +151,10 @@ model IssuerProfile {
   stripeSecretKey      String?
   // Which provider this issuer chose: "braintree" | "stripe".
   paymentProvider      String?
+  // The issuer's own DirectSign API key. When set, their envelopes are sent
+  // from their own DirectSign account, so charges settle through the Stripe
+  // or Braintree keys saved there; blank falls back to the platform account.
+  directsignApiKey     String?
 
   // --- DirectSign instance link ---------------------------------------------
   // The issuer's own DirectSign account (their "instance"): the email the

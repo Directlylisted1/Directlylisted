@@ -149,12 +149,22 @@ export async function revokeCrmApiToken() {
 export async function refreshAgreement(formData: FormData) {
   await requireAdmin();
   const agreementId = String(formData.get("agreementId"));
-  const agreement = await db.agreement.findUnique({ where: { id: agreementId } });
+  const agreement = await db.agreement.findUnique({
+    where: { id: agreementId },
+    include: {
+      investment: {
+        include: { offering: { include: { issuer: { select: { directsignApiKey: true } } } } },
+      },
+    },
+  });
   // Legacy Acrobat-only rows have no envelope to ask about.
   if (!agreement?.envelopeId) return;
 
   try {
-    const envelope = await getEnvelope(agreement.envelopeId);
+    const envelope = await getEnvelope(
+      agreement.envelopeId,
+      agreement.investment.offering.issuer.directsignApiKey,
+    );
     const signed = envelope.status === "completed";
     await db.agreement.update({
       where: { id: agreementId },

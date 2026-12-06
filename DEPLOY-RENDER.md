@@ -68,9 +68,15 @@ account: the admin dashboard lists all documents across every sender, so the
 master admin can control, edit and troubleshoot any issuer's instance. Each
 issuer's own DirectSign login (linked by the "DirectSign instance email" on
 `/admin/integrations`) sees only their documents, receives every signed PDF by
-email, and holds their own Stripe and/or Braintree keys, which the payment
-flow uses first, falling back to the install-wide keys when an issuer has
-none.
+email, and holds their own Stripe and/or Braintree keys. For the money to
+settle through those keys, also save the issuer's DirectSign API key on
+`/admin/integrations`: their envelopes then send from their own account, where
+DirectSign uses the account owner's keys first and the install-wide keys when
+the owner has none. An issuer instance that sends its own envelopes must also
+register the webhook (`https://www.directlylisted.com/api/directsign/webhook`
+with the shared webhook secret) so signatures and charges flow back. Without
+an issuer API key, envelopes send from the platform account and settle through
+the platform's payment keys.
 
 ## Notes
 

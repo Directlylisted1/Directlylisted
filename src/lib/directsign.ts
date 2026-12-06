@@ -53,6 +53,12 @@ export async function isDirectSignConfigured(): Promise<boolean> {
   return (await getDirectSignConfig()).configured;
 }
 
+/** The platform config, with the issuer's own API key swapped in when set. */
+async function withIssuerKey(apiKey?: string | null): Promise<DirectSignConfig> {
+  const cfg = await getDirectSignConfig();
+  return apiKey ? { ...cfg, key: apiKey, configured: true } : cfg;
+}
+
 async function api<T>(
   cfg: DirectSignConfig,
   path: string,
@@ -123,8 +129,13 @@ export async function sendFromTemplate(opts: {
   copyRecipients?: { email: string; name: string }[];
   /** Up to 2 KB of JSON carried on the envelope (investmentId etc.). */
   metadata?: Record<string, unknown>;
+  /** The issuer's own DirectSign API key. When set, the envelope is sent from
+   * their account, so charges settle through their Stripe/Braintree keys. */
+  apiKey?: string | null;
+  /** Reusing the same key makes a retried send return the first envelope. */
+  idempotencyKey?: string;
 }): Promise<SentEnvelope> {
-  const cfg = await getDirectSignConfig();
+  const cfg = await withIssuerKey(opts.apiKey);
   if (!cfg.configured) {
     // Simulation mode for development without credentials.
     return {
@@ -141,7 +152,7 @@ export async function sendFromTemplate(opts: {
     `/templates/${encodeURIComponent(opts.templateId)}/envelopes`,
     {
       method: "POST",
-      headers: { "Idempotency-Key": crypto.randomUUID() },
+      headers: { "Idempotency-Key": opts.idempotencyKey ?? crypto.randomUUID() },
       body: JSON.stringify({
         title: opts.title,
         signers: [opts.signer],
@@ -167,9 +178,12 @@ export type EnvelopeView = {
   payment: EnvelopePayment | null;
 };
 
-/** The envelope's status and (first) charge, for refresh and reports. */
-export async function getEnvelope(id: string): Promise<EnvelopeView> {
-  const cfg = await getDirectSignConfig();
+/** The envelope's status and collected charge, for refresh and reports. */
+export async function getEnvelope(
+  id: string,
+  apiKey?: string | null,
+): Promise<EnvelopeView> {
+  const cfg = await withIssuerKey(apiKey);
   if (id.startsWith("sim_") || !cfg.configured) {
     return { status: "completed", payment: null };
   }
@@ -177,7 +191,11 @@ export async function getEnvelope(id: string): Promise<EnvelopeView> {
     status: string;
     payments?: EnvelopePayment[];
   }>(cfg, `/envelopes/${encodeURIComponent(id)}`);
-  return { status: envelope.status, payment: envelope.payments?.[0] ?? null };
+  // Only money actually collected counts as the charge.
+  return {
+    status: envelope.status,
+    payment: envelope.payments?.find((p) => p.status === "paid") ?? null,
+  };
 }
 
 /** Where the signed PDF can be fetched (with the API key) once completed. */

@@ -6,6 +6,7 @@ export function IssuerPaymentSettings({
   hasPrivateKey,
   environment,
   directsignEmail,
+  hasDirectsignKey,
   saved,
 }: {
   merchantId: string | null;
@@ -13,6 +14,7 @@ export function IssuerPaymentSettings({
   hasPrivateKey: boolean;
   environment: string | null;
   directsignEmail: string | null;
+  hasDirectsignKey: boolean;
   saved?: boolean;
 }) {
   const connected = Boolean(merchantId && publicKey && hasPrivateKey);
@@ -94,9 +96,11 @@ export function IssuerPaymentSettings({
       <div className="mt-6 border-t border-navy-900/10 pt-5 text-sm text-navy-900/70">
         <h3 className="mb-1 font-semibold text-navy-900">DirectSign instance</h3>
         <p>
-          {directsignEmail
-            ? `Your company's DirectSign instance (${directsignEmail}) is linked — you receive the signed PDF of every subscription agreement, and payments on your documents settle through the Stripe or Braintree keys saved in your DirectSign account.`
-            : "Directly Listed links your company's own DirectSign instance, so you receive every signed PDF and can take payments through your own Stripe or Braintree keys. Contact us to get yours connected."}
+          {hasDirectsignKey
+            ? `Your company's DirectSign instance${directsignEmail ? ` (${directsignEmail})` : ""} is fully connected — your agreements send from your own account, you receive every signed PDF, and payments on your documents settle through the Stripe or Braintree keys saved in your DirectSign account.`
+            : directsignEmail
+              ? `Your DirectSign instance (${directsignEmail}) receives every signed PDF. To have agreements send from your own account and settle through your own Stripe or Braintree keys, ask Directly Listed to connect your DirectSign API key.`
+              : "Directly Listed links your company's own DirectSign instance, so you receive every signed PDF and can take payments through your own Stripe or Braintree keys. Contact us to get yours connected."}
         </p>
       </div>
     </section>

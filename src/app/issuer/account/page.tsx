@@ -23,6 +23,7 @@ export default async function IssuerAccountPage({
         hasPrivateKey={Boolean(issuer.braintreePrivateKey)}
         environment={issuer.braintreeEnvironment}
         directsignEmail={issuer.directsignEmail}
+        hasDirectsignKey={Boolean(issuer.directsignApiKey)}
         saved={saved === "braintree"}
       />
       <ChangePasswordForm />

@@ -157,9 +157,14 @@ export async function setIssuerDirectSignInfo(formData: FormData) {
   const directsignEmail =
     String(formData.get("directsignEmail") ?? "").trim() || null;
   const advisorEmail = String(formData.get("advisorEmail") ?? "").trim() || null;
+  // Blank keeps the stored key (secrets are never shown back in the form);
+  // typing "clear" removes it so the issuer falls back to the platform account.
+  const raw = String(formData.get("directsignApiKey") ?? "").trim();
+  const directsignApiKey =
+    raw === "clear" ? null : raw || undefined;
   await db.issuerProfile.update({
     where: { id: issuerId },
-    data: { advisorEmail, directsignEmail },
+    data: { advisorEmail, directsignEmail, directsignApiKey },
   });
   revalidatePath("/admin/integrations");
 }

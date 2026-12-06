@@ -92,6 +92,11 @@ export async function sendInvestmentDocs(formData: FormData) {
     title: `${investment.offering.name} — Subscription Agreement`,
     signer: { email: user.email, name: `${user.firstName} ${user.lastName}` },
     copyRecipients,
+    // Send from the issuer's own DirectSign account when connected, so the
+    // charge settles through the issuer's Stripe/Braintree keys.
+    apiKey: issuer.directsignApiKey,
+    // A retried send returns the first envelope instead of a duplicate.
+    idempotencyKey: `invest-${id}`,
     metadata: {
       investmentId: id,
       offeringId: investment.offeringId,
