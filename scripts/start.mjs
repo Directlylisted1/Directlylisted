@@ -22,7 +22,10 @@ if (isPostgres) {
   // Guarantee schema.prisma matches the Postgres URL before db push, regardless
   // of what the image baked in (a stale SQLite schema would fail validation).
   run("node scripts/use-postgres.mjs");
-  if (run("npx prisma db push --skip-generate")) {
+  // --accept-data-loss: without it, additive-but-warned changes (e.g. adding a
+  // unique index on a new NULL column) abort the push and strand prod on the
+  // old schema while the new client queries missing columns, breaking signin.
+  if (run("npx prisma db push --skip-generate --accept-data-loss")) {
     if (!run("npm run db:seed:all")) {
       console.warn("[start] seed failed — starting server anyway.");
     }
