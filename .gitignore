@@ -8,3 +8,5 @@ prisma/dev.db-journal
 public/uploads/
 social-engine/
 .claude/settings.local.json
+_backup_2026-11-23/
+docs/superpowers/

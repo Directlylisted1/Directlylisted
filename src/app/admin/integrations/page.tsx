@@ -1,21 +1,14 @@
 import { db } from "@/lib/db";
 import { StatusBadge } from "@/components/AppShell";
-import { getAdobeConfig, pingAdobeSign } from "@/lib/adobe-sign";
-import { isBraintreeConfigured } from "@/lib/payments";
 import { getMailConfig } from "@/lib/mailer";
 import { getBlogApiToken } from "@/lib/blog-api";
-import { getWpCreds } from "@/lib/wp-api";
 import {
-  saveAdobeConfig,
-  disconnectAdobe,
   refreshAgreement,
   saveSmtpConfig,
   disconnectSmtp,
   sendSmtpTest,
   generateBlogApiToken,
   revokeBlogApiToken,
-  generateWpAppPassword,
-  revokeWpAppPassword,
 } from "@/lib/integration-actions";
 import { setIssuerAdobeGroup } from "@/lib/admin-actions";
 
@@ -25,12 +18,9 @@ export default async function AdminIntegrationsPage({
   searchParams: Promise<{ saved?: string; test?: string; to?: string; msg?: string }>;
 }) {
   const { saved, test, to, msg } = await searchParams;
-  const [cfg, ping, mailCfg, blogToken, wpCreds, agreements, issuers] = await Promise.all([
-    getAdobeConfig(),
-    pingAdobeSign(),
+  const [mailCfg, blogToken, agreements, issuers] = await Promise.all([
     getMailConfig(),
     getBlogApiToken(),
-    getWpCreds(),
     db.agreement.findMany({
       include: { investment: { include: { offering: true, investor: true } } },
       orderBy: { createdAt: "desc" },
@@ -40,7 +30,6 @@ export default async function AdminIntegrationsPage({
       orderBy: { companyName: "asc" },
     }),
   ]);
-  const braintree = isBraintreeConfigured();
   const mailReady = mailCfg.configured;
   const notifyEmail = mailCfg.notifyTo;
 
@@ -61,44 +50,8 @@ export default async function AdminIntegrationsPage({
           Test email failed: {msg}
         </p>
       )}
-      {saved === "1" && (
-        <p role="status" className="rounded-lg bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
-          Adobe Acrobat Sign connection saved.
-        </p>
-      )}
-
-      {/* Connection status cards */}
+      {/* Connection status */}
       <div className="grid gap-6 md:grid-cols-3">
-        <div className="card">
-          <div className="mb-2 flex items-center justify-between">
-            <h2 className="font-bold">Adobe Acrobat Sign</h2>
-            <StatusBadge value={cfg.configured ? "CONFIRMED" : "NOT_STARTED"} />
-          </div>
-          <p className="text-sm text-navy-900/70">
-            {cfg.configured
-              ? `Connected (${cfg.mode === "enterprise" ? "Enterprise" : "Teams"} API).`
-              : "Not configured — agreements run in simulation mode."}
-          </p>
-          <p className="mt-1 text-xs text-navy-900/60">Shard: {cfg.baseUrl}</p>
-          <p className={`mt-1 text-xs ${ping.ok ? "text-emerald-700" : "text-amber-700"}`}>
-            Live check: {ping.detail}
-          </p>
-        </div>
-        <div className="card">
-          <div className="mb-2 flex items-center justify-between">
-            <h2 className="font-bold">Card Payments</h2>
-            <StatusBadge value={braintree ? "CONFIRMED" : "NOT_STARTED"} />
-          </div>
-          <p className="text-sm text-navy-900/70">
-            {braintree
-              ? `Connected (${process.env.BRAINTREE_ENVIRONMENT ?? "sandbox"}).`
-              : "Not configured — card payments run in simulation mode."}
-          </p>
-          <p className="mt-1 text-xs text-navy-900/60">
-            Platform fallback (env vars). Each issuer routes to their own merchant
-            account — see Issuer Groups below. Card under $5,000; wire/ACH above.
-          </p>
-        </div>
         <div className="card">
           <div className="mb-2 flex items-center justify-between">
             <h2 className="font-bold">Email Notifications</h2>
@@ -266,106 +219,6 @@ Content-Type: application/json
             create a draft. Test the connection with a GET to the same endpoint using the token.
           </p>
         </details>
-      </section>
-
-      {/* WordPress-compatible API — for RankChat's WordPress connector */}
-      <section className="card !p-8">
-        <div className="mb-1 flex items-center justify-between gap-3">
-          <h2 className="text-xl font-bold">WordPress Connector (RankChat)</h2>
-          <StatusBadge value={wpCreds.appPassword ? "CONFIRMED" : "NOT_STARTED"} />
-        </div>
-        <p className="mb-5 text-sm text-navy-900/70">
-          This site exposes a WordPress-compatible REST API so RankChat&apos;s
-          <strong> WordPress</strong> integration can publish posts here. In RankChat,
-          choose <strong>WordPress</strong> and enter the values below (it authenticates
-          with an Application Password). No plugin needed.
-        </p>
-
-        <dl className="mb-5 space-y-3 text-sm">
-          <div className="rounded-lg border border-navy-900/10 bg-brand-50/40 p-3">
-            <dt className="text-xs font-semibold uppercase text-navy-900/60">Site URL</dt>
-            <dd className="mt-1 font-mono text-xs break-all">https://www.directlylisted.com</dd>
-          </div>
-          <div className="rounded-lg border border-navy-900/10 bg-brand-50/40 p-3">
-            <dt className="text-xs font-semibold uppercase text-navy-900/60">Username</dt>
-            <dd className="mt-1 font-mono text-xs">{wpCreds.username}</dd>
-          </div>
-          <div className="rounded-lg border border-navy-900/10 bg-brand-50/40 p-3">
-            <dt className="text-xs font-semibold uppercase text-navy-900/60">Application Password</dt>
-            <dd className="mt-1">
-              {wpCreds.appPassword ? (
-                <input readOnly value={wpCreds.appPassword} className="input !py-2 font-mono text-xs" aria-label="WordPress application password" />
-              ) : (
-                <span className="text-navy-900/60">Not generated yet.</span>
-              )}
-            </dd>
-          </div>
-        </dl>
-
-        <form action={generateWpAppPassword} className="flex flex-wrap items-end gap-3">
-          <div>
-            <label htmlFor="wp-user" className="label">Username</label>
-            <input id="wp-user" name="username" defaultValue={wpCreds.username} className="input !py-2 text-xs !w-48" />
-          </div>
-          <button className="btn-dark !py-2.5 text-xs">
-            {wpCreds.appPassword ? "Regenerate Password" : "Generate Password"}
-          </button>
-          {wpCreds.appPassword && (
-            <button formAction={revokeWpAppPassword} className="btn-outline !py-2.5 text-xs">Revoke</button>
-          )}
-        </form>
-        <p className="mt-3 text-xs text-navy-900/60">
-          Endpoints live under <code>/wp-json/wp/v2/</code> (posts, media, users/me).
-          Treat the application password like a secret; regenerate to rotate it.
-        </p>
-      </section>
-
-      {/* Adobe connection form */}
-      <section className="card !p-8">
-        <h2 className="mb-1 text-xl font-bold">Connect Adobe Acrobat Sign / Enterprise</h2>
-        <p className="mb-5 text-sm text-navy-900/70">
-          Create an API application + Integration Key in Acrobat Sign (scopes:
-          agreement_read, agreement_write, agreement_send) and paste it here.
-          This applies platform-wide to every offering&apos;s subscription
-          agreements and engagement letters — no redeploy needed.
-        </p>
-        <form action={saveAdobeConfig} className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <label htmlFor="ad-base" className="label">API Base URL (shard)</label>
-            <input
-              id="ad-base"
-              name="baseUrl"
-              defaultValue={cfg.baseUrl}
-              className="input"
-              placeholder="https://api.na1.adobesign.com"
-            />
-          </div>
-          <div>
-            <label htmlFor="ad-mode" className="label">Account Type</label>
-            <select id="ad-mode" name="mode" defaultValue={cfg.mode} className="input">
-              <option value="teams">Acrobat Pro for Teams</option>
-              <option value="enterprise">Acrobat Sign Enterprise</option>
-            </select>
-          </div>
-          <div className="sm:col-span-2">
-            <label htmlFor="ad-key" className="label">Integration Key (OAuth bearer token)</label>
-            <input
-              id="ad-key"
-              name="integrationKey"
-              type="password"
-              className="input"
-              placeholder={cfg.configured ? "•••••••• (leave blank to keep current)" : "Paste integration key"}
-            />
-          </div>
-          <div className="flex gap-3 sm:col-span-2">
-            <button className="btn-dark">Save Connection</button>
-            {cfg.configured && (
-              <form action={disconnectAdobe}>
-                <button className="btn-outline">Disconnect</button>
-              </form>
-            )}
-          </div>
-        </form>
       </section>
 
       {/* Per-issuer multi-tenant groups: payment routing + Adobe Sign group */}
