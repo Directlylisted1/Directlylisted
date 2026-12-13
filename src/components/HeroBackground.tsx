@@ -1,5 +1,6 @@
 import { existsSync } from "fs";
 import path from "path";
+import { HeroStreams } from "./HeroStreams";
 
 // Cinematic hero backdrop: a generic high-res exchange LED wall (generated
 // in-house — dark navy, glowing tickers, no people, no trademarks) on a slow
@@ -41,6 +42,9 @@ export function HeroBackground() {
       {/* Deep-navy shadow overlay — dark cinematic wash, copy stays readable */}
       <div className="absolute inset-0 bg-gradient-to-b from-navy-950/85 via-navy-950/60 to-navy-950/95" />
       <div className="absolute inset-0 bg-gradient-to-r from-navy-950/85 via-navy-950/30 to-navy-950/50" />
+
+      {/* 3D light streams (ThreeUI), blended over the wall */}
+      <HeroStreams />
 
       {/* Color atmosphere — market-blue and teal glows drifting over the wall */}
       <div
