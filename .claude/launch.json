@@ -90,6 +90,12 @@
       "runtimeExecutable": "python",
       "runtimeArgs": ["-m", "http.server", "4878", "--directory", "C:/andyaltahawiSEC-/preview"],
       "port": 4878
+    },
+    {
+      "name": "aureliqi-site",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "4887", "--directory", "C:/Aureliqi.com/site"],
+      "port": 4887
     }
   ]
 }
