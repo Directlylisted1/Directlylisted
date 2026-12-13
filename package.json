@@ -15,6 +15,7 @@
     "seed": "tsx prisma/seed.ts"
   },
   "dependencies": {
+    "@designcodeio/threeui": "^1.2.0",
     "@prisma/client": "^6.8.2",
     "bcryptjs": "^3.0.2",
     "braintree": "^3.29.0",
@@ -23,6 +24,7 @@
     "nodemailer": "^6.9.14",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
+    "three": "^0.187.0",
     "zod": "^3.25.0"
   },
   "devDependencies": {
