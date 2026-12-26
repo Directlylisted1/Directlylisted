@@ -167,11 +167,11 @@ export const PRODUCTS: ProductInfo[] = [
     raiseLimit: "Committed facility",
     audience: "Listed and listing-track issuers",
     blurb:
-      "A committed standby equity facility from institutional investors — draw capital when you need it, on your timeline.",
+      "An issuer-driven committed standby equity facility: we structure the deal and refer it to a non-affiliate institutional investor, and the issuer draws capital when it needs it, on its own timeline.",
     highlights: [
       "Capital on demand after listing",
-      "Issuer controls timing and draw size",
-      "Institutional counterparties arranged by us",
+      "Issuer-driven: the issuer controls timing and draw size",
+      "Structured by us and referred to a non-affiliate institutional investor",
       "Pairs naturally with a direct listing",
     ],
   },

@@ -7592,7 +7592,7 @@ export const HUB_TOPICS: HubTopic[] = [
     "id": "eloc",
     "title": "Equity Line of Credit (ELOC)",
     "blurb": "Committed standby equity — draw capital on your own timeline after you list.",
-    "introHtml": "Forty in-depth answers on the committed standby equity facility that gives a listed company <a href=\"/products/eloc\">capital on demand</a> — mechanics, pricing, dilution, comparisons, risks, and how it fits the path from <a href=\"/products/nasdaq-direct-listing\">listing</a> to funded growth. Companies planning a raise should also see the <a href=\"/faq/issuer\">Issuer FAQ</a>; investors, the <a href=\"/faq/investor\">Investor FAQ</a>.",
+    "introHtml": "Forty in-depth answers on the issuer-driven committed standby equity facility, structured by Directly Listed and referred to a non-affiliate institutional investor, that gives a listed company <a href=\"/products/eloc\">capital on demand</a> — mechanics, pricing, dilution, comparisons, risks, and how it fits the path from <a href=\"/products/nasdaq-direct-listing\">listing</a> to funded growth. Companies planning a raise should also see the <a href=\"/faq/issuer\">Issuer FAQ</a>; investors, the <a href=\"/faq/investor\">Investor FAQ</a>.",
     "sections": [
       {
         "title": "",

@@ -38,9 +38,9 @@ export function ElocTermSheet() {
         <p className="mb-8 max-w-3xl text-sm leading-relaxed text-navy-900/75">
           A $750 million equity line of credit (ELOC) can be a useful tool for our
           listed companies to raise capital, providing a flexible and
-          cost-effective means of obtaining funds. An ELOC is a financial
-          arrangement between our client and a referred financial institution in
-          which the client can access a pre-approved equity facility — typically
+          cost-effective means of obtaining funds. An ELOC is issuer-driven: we structure the
+          facility and refer the deal to a non-affiliate institutional investor,
+          and the client can access a pre-approved equity facility — typically
           secured by the company&apos;s common stock — and draw down as needed,
           up to $750 million.
         </p>
