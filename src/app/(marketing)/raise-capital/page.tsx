@@ -2,7 +2,12 @@ import Link from "next/link";
 import { PRODUCTS } from "@/lib/offering-types";
 import { FeeDisclosure } from "@/components/FeeDisclosure";
 
-export const metadata = { title: "Raise Capital — Directly Listed" };
+export const metadata = {
+  title: "Raise Capital On Your Terms | Directly Listed",
+  description:
+    "Raise your first private round or list on a national exchange. A dedicated strategy, a flat-fee quotation, and a platform that runs the whole raise.",
+  alternates: { canonical: "/raise-capital" },
+};
 
 export default function RaiseCapitalPage() {
   return (

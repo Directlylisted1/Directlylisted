@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 export const metadata = {
-  title: "Guides — Directly Listed",
+  title: "Guides | Directly Listed",
   description:
     "Free guides on retail capital, direct listings, and going public without an IPO.",
   alternates: { canonical: "/guides" },

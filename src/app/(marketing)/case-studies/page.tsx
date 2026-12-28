@@ -3,9 +3,9 @@ import { db } from "@/lib/db";
 import { fmtMoney, productByType } from "@/lib/offering-types";
 
 export const metadata = {
-  title: "Current Deals & Case Studies — Directly Listed",
+  title: "Current Deals & Case Studies | Directly Listed",
   description:
-    "Browse current deals and case studies on Directly Listed — real raises, the exemption, the strategy, and the result.",
+    "Browse current deals and case studies on Directly Listed: real raises, the exemption, the strategy, and the result.",
   alternates: { canonical: "/case-studies" },
 };
 

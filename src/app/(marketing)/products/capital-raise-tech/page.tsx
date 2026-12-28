@@ -2,7 +2,7 @@ import Link from "next/link";
 import { PromoVideo } from "@/components/PromoVideo";
 
 export const metadata = {
-  title: "Capital Raise Tech — Directly Listed",
+  title: "Capital Raise Tech | Directly Listed",
   description:
     "The technology stack behind every raise: branded offering pages, investor onboarding, eSignature, payments, and real-time dashboards.",
   alternates: { canonical: "/products/capital-raise-tech" },

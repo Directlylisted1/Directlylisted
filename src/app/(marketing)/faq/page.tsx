@@ -16,7 +16,7 @@ import { type HubTopic } from "@/lib/faq.hub";
 import { ALL_FAQ_TOPICS, topicQuestionCount } from "@/lib/faq.hub.all";
 
 export const metadata = {
-  title: "FAQ — Twelve Ways To Raise. One Platform. | Directly Listed",
+  title: "FAQ: Twelve Ways To Raise. One Platform. | Directly Listed",
   description:
     "460+ expandable answers on direct listings, Reg A+, Reg D, Reg S, S-1 and F-1 registration, PIPEs, ELOCs, and more. Browse every structure in one FAQ.",
   alternates: { canonical: "/faq" },

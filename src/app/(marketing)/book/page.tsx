@@ -16,7 +16,7 @@ import { WhatsAppContact } from "@/components/WhatsAppContact";
 import { APPOINTMENT_TYPES } from "@/lib/crm-types";
 
 export const metadata = {
-  title: "Book a Call — Directly Listed",
+  title: "Book a Call | Directly Listed",
   description:
     "Request a listing consultation, capital raise strategy call, or investor onboarding call with the Directly Listed team. We reply within one business day.",
   alternates: { canonical: "/book" },

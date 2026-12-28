@@ -13,7 +13,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const post = await db.blogPost.findUnique({ where: { slug } }).catch(() => null);
-  if (!post || !post.published) return { title: "Blog — Directly Listed" };
+  if (!post || !post.published) return { title: "Blog | Directly Listed" };
   // SERP hygiene (SE Ranking audit fixes #10/#11): no brand suffix on post
   // titles (it pushed most past the ~60-char display limit), and descriptions
   // trimmed to ≤155 characters at a word boundary.

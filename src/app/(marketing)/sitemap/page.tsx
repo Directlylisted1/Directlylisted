@@ -15,9 +15,9 @@ import { ALL_FAQ_TOPICS } from "@/lib/faq.hub.all";
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Site Map — Directly Listed",
+  title: "Site Map | Directly Listed",
   description:
-    "Every page on Directly Listed in one place — the twelve ways to raise, FAQs, guides, blog, offerings, and company pages.",
+    "Every page on Directly Listed in one place: the twelve ways to raise, FAQs, guides, blog, offerings, and company pages.",
   alternates: { canonical: "/sitemap" },
 };
 

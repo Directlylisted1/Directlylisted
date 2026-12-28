@@ -2,9 +2,9 @@ import Link from "next/link";
 import { PromoVideo } from "@/components/PromoVideo";
 
 export const metadata = {
-  title: "Strategic & Large Investors — Directly Listed",
+  title: "Strategic & Large Investors | Directly Listed",
   description:
-    "Family offices, venture capital, private equity, hedge funds, and sovereign wealth funds — strategic capital partners for companies preparing to list.",
+    "Family offices, venture capital, private equity, hedge funds, and sovereign wealth funds: strategic capital partners for companies preparing to list.",
   alternates: { canonical: "/strategic-investors" },
 };
 

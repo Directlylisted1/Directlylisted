@@ -8,9 +8,9 @@
 import Link from "next/link";
 
 export const metadata = {
-  title: "Andy Altahawi — Gallery | Directly Listed",
+  title: "Andy Altahawi: Gallery | Directly Listed",
   description:
-    "Photos and brand assets of Andy Altahawi, founder of Directly Listed — the NASDAQ and NYSE direct listing platform by Adamson Brothers Corp.",
+    "Photos and brand assets of Andy Altahawi, founder of Directly Listed, the NASDAQ and NYSE direct listing platform by Adamson Brothers Corp.",
   alternates: { canonical: "/gallery" },
 };
 

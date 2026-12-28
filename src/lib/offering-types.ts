@@ -53,7 +53,7 @@ export const PRODUCTS: ProductInfo[] = [
     label: "Regulation A+",
     shortLabel: "Reg A+",
     raiseLimit: "$75M / yr",
-    audience: "Everyone — retail and accredited investors",
+    audience: "Everyone: retail and accredited investors",
     blurb:
       "A mini-IPO open to the public. Raise up to $75M per year from your customers, community, and the crowd.",
     highlights: [

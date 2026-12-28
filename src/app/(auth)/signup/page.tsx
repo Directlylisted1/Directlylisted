@@ -3,7 +3,7 @@ import { SignUpForm } from "@/components/AuthForms";
 // Auth pages carry no search value and the ?next= variants multiply URLs —
 // keep them out of the index entirely (SE Ranking audit fix #4).
 export const metadata = {
-  title: "Create Account — Directly Listed",
+  title: "Create Account | Directly Listed",
   description: "Create your Directly Listed account to invest in live offerings.",
   alternates: { canonical: "/signup" },
   robots: { index: false, follow: true },

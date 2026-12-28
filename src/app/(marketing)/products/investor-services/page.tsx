@@ -2,7 +2,7 @@ import Link from "next/link";
 import { PromoVideo } from "@/components/PromoVideo";
 
 export const metadata = {
-  title: "Investor Services — Directly Listed",
+  title: "Investor Services | Directly Listed",
   description:
     "Shareholder services for issuers: investor relations, communications, accreditation verification, and transfer agent coordination.",
   alternates: { canonical: "/products/investor-services" },

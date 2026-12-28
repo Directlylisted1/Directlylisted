@@ -2,9 +2,9 @@ import Link from "next/link";
 import { db } from "@/lib/db";
 
 export const metadata = {
-  title: "Blog — Directly Listed",
+  title: "Blog | Directly Listed",
   description:
-    "Insights on direct listings, Reg A+, Reg D, ELOCs, and going public without an IPO — with primary-source links to SEC rules and EDGAR filings.",
+    "Insights on direct listings, Reg A+, Reg D, ELOCs, and going public without an IPO, with primary-source links to SEC rules and EDGAR filings.",
   alternates: { canonical: "/blog" },
 };
 

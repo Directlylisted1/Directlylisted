@@ -6,6 +6,7 @@ import { fmtMoney, productByType } from "@/lib/offering-types";
 import { getCurrentUser } from "@/lib/session";
 import { toEmbedUrl } from "@/lib/video";
 import { socialCard } from "@/lib/metadata";
+import { JsonLd } from "@/components/seo/JsonLd";
 
 export async function generateMetadata({
   params,
@@ -15,15 +16,50 @@ export async function generateMetadata({
   const { slug } = await params;
   const offering = await db.offering.findUnique({ where: { slug } }).catch(() => null);
   if (!offering || offering.status === "DRAFT") return {};
-  const title = `${offering.name} — Live Offering`;
+  const title = `${offering.name}: Issuer-Driven Offering`;
   const description =
     offering.tagline ?? offering.description?.slice(0, 160) ?? undefined;
   return {
-    title: `${title} — Directly Listed`,
+    title: `${title} | Directly Listed`,
     description,
     alternates: { canonical: `/offerings/${offering.slug}` },
     ...socialCard({ title, description, url: `/offerings/${offering.slug}` }),
   };
+}
+
+// Programmatic FAQ, StartEngine-style: the same four questions on every
+// offering page with the name and structure substituted in. Answers reuse the
+// platform's approved compliance copy; the same data feeds the visible
+// section and the FAQPage JSON-LD.
+function buildOfferingFaq(offering: {
+  name: string;
+  status: string;
+  tagline: string | null;
+  description: string | null;
+  minInvestment: number;
+}, product: { label: string; shortLabel: string; audience: string }) {
+  const about = offering.description?.trim() || offering.tagline?.trim() || "";
+  const live = offering.status === "LIVE";
+  return [
+    {
+      q: `What is ${offering.name}?`,
+      a: `${about ? `${about} ` : ""}${offering.name} is conducting an issuer-driven ${product.label} offering on the Directly Listed platform.`,
+    },
+    {
+      q: `Who can participate in the ${offering.name} offering?`,
+      a: `Eligibility depends on the offering's exemption. For this ${product.shortLabel} offering: ${product.audience.toLowerCase()}. Review the offering documents on this page for the full terms.`,
+    },
+    {
+      q: `How do I express interest in ${offering.name}?`,
+      a: live
+        ? `Create a free account, review the offering documents on this page, verify your eligibility, and invest online${offering.minInvestment > 0 ? ` from a $${offering.minInvestment.toLocaleString()} minimum` : ""}. Funds move directly from investors to the issuer: by card for amounts under $5,000, or by ACH or wire transfer straight to the issuer's bank account. Directly Listed never holds the funds.`
+        : `This offering has closed. Browse the live offerings page for open issuer-driven raises, or create a free account to review new offerings as they launch.`,
+    },
+    {
+      q: "What does issuer-driven mean?",
+      a: "Offerings on Directly Listed are conducted by the issuer in reliance on the issuer's own securities exemption. Directly Listed is a technology platform operated by Adamson Brothers Corp., not a registered broker-dealer, investment adviser, underwriter, or funding portal.",
+    },
+  ];
 }
 
 export default async function OfferingDetail({
@@ -43,6 +79,13 @@ export default async function OfferingDetail({
     })
     .catch(() => null);
   if (!offering || offering.status === "DRAFT" || offering.archivedAt) notFound();
+  const related = await db.offering
+    .findMany({
+      where: { status: "LIVE", archivedAt: null, slug: { not: offering.slug } },
+      orderBy: { raisedAmount: "desc" },
+      take: 3,
+    })
+    .catch(() => []);
   const gallery = offering.assets.filter((a) => a.kind === "IMAGE");
   const videos = offering.assets.filter((a) => a.kind === "VIDEO_LINK");
   const materials = offering.assets.filter((a) =>
@@ -50,6 +93,16 @@ export default async function OfferingDetail({
   );
   const user = await getCurrentUser();
   const product = productByType(offering.type);
+  const faq = buildOfferingFaq(offering, product);
+  const faqJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faq.map((f) => ({
+      "@type": "Question",
+      name: f.q,
+      acceptedAnswer: { "@type": "Answer", text: f.a },
+    })),
+  };
   const pct =
     offering.targetAmount > 0
       ? Math.min(100, (offering.raisedAmount / offering.targetAmount) * 100)
@@ -240,7 +293,51 @@ export default async function OfferingDetail({
             </ul>
           </>
         )}
+
+        <h2 className="mb-6 mt-12 text-2xl font-bold">
+          Frequently Asked Questions
+        </h2>
+        <div className="max-w-3xl space-y-3">
+          {faq.map((f) => (
+            <details key={f.q} className="card !p-0">
+              <summary className="cursor-pointer p-4 font-semibold">{f.q}</summary>
+              <p className="px-4 pb-4 text-sm leading-relaxed text-navy-900/70">{f.a}</p>
+            </details>
+          ))}
+        </div>
+        <p className="mt-6 text-sm text-navy-900/70">
+          Learn more:{" "}
+          <Link href="/faq/investor" className="font-semibold text-brand-600 hover:underline">
+            Investor FAQ
+          </Link>
+          {" · "}
+          <Link href="/faq" className="font-semibold text-brand-600 hover:underline">
+            Every structure explained
+          </Link>
+          {" · "}
+          <Link href="/guides" className="font-semibold text-brand-600 hover:underline">
+            Free guides
+          </Link>
+        </p>
+
+        {related.length > 0 && (
+          <>
+            <h2 className="mb-6 mt-14 text-2xl font-bold">More Offerings on Directly Listed</h2>
+            <div className="grid max-w-5xl gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {related.map((r) => (
+                <Link key={r.id} href={`/offerings/${r.slug}`} className="card group hover:border-brand-400">
+                  <span className="mb-2 inline-block rounded-full bg-brand-50 px-3 py-0.5 text-xs font-medium text-brand-700">
+                    {productByType(r.type).shortLabel}
+                  </span>
+                  <div className="mb-1 font-bold group-hover:text-brand-700">{r.name}</div>
+                  {r.tagline && <p className="text-sm text-navy-900/70">{r.tagline}</p>}
+                </Link>
+              ))}
+            </div>
+          </>
+        )}
       </section>
+      <JsonLd data={faqJsonLd} id="ld-offering-faq" />
     </>
   );
 }

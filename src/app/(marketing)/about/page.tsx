@@ -2,7 +2,7 @@ import Link from "next/link";
 import { PromoVideo } from "@/components/PromoVideo";
 
 export const metadata = {
-  title: "About Us — Directly Listed",
+  title: "About Us | Directly Listed",
   description:
     "Directly Listed (Adamson Brothers Corp.) is a B2B institutional technology platform for going public without an IPO.",
   alternates: { canonical: "/about" },

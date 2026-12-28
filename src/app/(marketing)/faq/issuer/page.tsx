@@ -3,9 +3,9 @@ import { FaqPage } from "@/components/FaqPage";
 import { ISSUER_FAQ } from "@/lib/faq.issuer";
 
 export const metadata = {
-  title: "Issuer FAQ — Directly Listed",
+  title: "Issuer FAQ | Directly Listed",
   description:
-    "Issuer FAQ — offering types, costs, timelines, audits, marketing rules, and the path to a NASDAQ or NYSE listing. Get answers before you raise.",
+    "Issuer FAQ: offering types, costs, timelines, audits, marketing rules, and the path to a NASDAQ or NYSE listing. Get answers before you raise.",
   alternates: { canonical: "/faq/issuer" },
 };
 

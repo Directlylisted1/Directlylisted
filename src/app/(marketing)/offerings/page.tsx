@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 import { fmtMoney, productByType } from "@/lib/offering-types";
 
 export const metadata = {
-  title: "Live Offerings — Directly Listed",
+  title: "Live Offerings | Directly Listed",
   description:
     "Browse live capital raises conducted by issuers on the Directly Listed platform. Review documents, verify eligibility, and invest online.",
   alternates: { canonical: "/offerings" },

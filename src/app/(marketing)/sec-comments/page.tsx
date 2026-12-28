@@ -8,9 +8,9 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Andy Altahawi — Public SEC Comments | Directly Listed",
+  title: "Andy Altahawi: Public SEC Comments | Directly Listed",
   description:
-    "Andy Altahawi's public comment letters to the U.S. Securities and Exchange Commission — Regulation NMS, 24-hour trading, electronic delivery, and crypto assets.",
+    "Andy Altahawi's public comment letters to the U.S. Securities and Exchange Commission: Regulation NMS, 24-hour trading, electronic delivery, and crypto assets.",
   alternates: { canonical: "/sec-comments" },
 };
 

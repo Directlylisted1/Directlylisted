@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 import { notifyInquiry } from "@/lib/mailer";
 
 export const metadata = {
-  title: "The New Capital Stack — Free Guide — Directly Listed",
+  title: "The New Capital Stack: Free Guide | Directly Listed",
   description:
     "Why retail capital belongs in modern financing strategy, and a practical blueprint for planning and launching a retail raise.",
   alternates: { canonical: "/guides/new-capital-stack" },

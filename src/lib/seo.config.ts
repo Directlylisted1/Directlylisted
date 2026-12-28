@@ -130,7 +130,7 @@ export const ROUTES: Record<string, RouteMeta> = {
     description:
       "Directly Listed prepares companies for direct listings on NASDAQ and NYSE. Led by a 30-year Wall Street banker and international attorney. Talk to us today.",
     definition:
-      "A direct listing lets a company list its shares on a national exchange without an underwritten offering — no syndicate, no roadshow priced by intermediaries, no mandatory lock-up.",
+      "A direct listing lets a company list its shares on a national exchange without an underwritten offering: no syndicate, no roadshow priced by intermediaries, no mandatory lock-up.",
     keywords: [
       "how to go public without an IPO",
       "direct exchange listing platform",
@@ -143,7 +143,7 @@ export const ROUTES: Record<string, RouteMeta> = {
 
   "nasdaq-direct-listing": {
     path: "/products/nasdaq-direct-listing",
-    title: "NASDAQ Direct Listing — Go Public Without an IPO",
+    title: "NASDAQ Direct Listing: Go Public Without an IPO",
     description:
       "List directly on NASDAQ without an IPO. Listing readiness, SEC registration, Edgarization and the exchange application, end to end. Get a flat-fee quote.",
     definition:
@@ -161,7 +161,7 @@ export const ROUTES: Record<string, RouteMeta> = {
     path: "/products/nasdaq-conventional-listing",
     title: "NASDAQ Conventional Listing + Primary Offering",
     description:
-      "A conventional NASDAQ listing with a registered primary offering — raise new capital as you go public, managed end to end. Get a flat-fee quote.",
+      "A conventional NASDAQ listing with a registered primary offering: raise new capital as you go public, managed end to end. Get a flat-fee quote.",
     definition:
       "A NASDAQ conventional listing is a registered primary offering that lists a company on NASDAQ while raising new capital at the same time, managed end to end by Directly Listed.",
     keywords: [
@@ -175,11 +175,11 @@ export const ROUTES: Record<string, RouteMeta> = {
   "nyse-direct-listing": {
     path: "/products/nyse-direct-listing",
     title:
-      "NYSE Direct Listing — Big Board, No Underwriters",
+      "NYSE Direct Listing: Big Board, No Underwriters",
     description:
       "List directly on the NYSE Big Board without dilutive underwriting. End-to-end direct exchange listing advisory from Directly Listed and Andy Altahawi.",
     definition:
-      "An NYSE direct listing lets a company list on the New York Stock Exchange — the Big Board — without an IPO or dilutive underwriting, with Directly Listed handling SEC registration and the exchange application end to end.",
+      "An NYSE direct listing lets a company list on the New York Stock Exchange, the Big Board, without an IPO or dilutive underwriting, with Directly Listed handling SEC registration and the exchange application end to end.",
     keywords: [
       "NYSE direct listing advisor",
       "list on the NYSE without an IPO",
@@ -193,7 +193,7 @@ export const ROUTES: Record<string, RouteMeta> = {
     path: "/products/nyse-conventional-listing",
     title: "NYSE Conventional Listing with Capital Raise",
     description:
-      "A conventional New York Stock Exchange listing with a registered primary offering — the Big Board, with new capital raised at the bell. By Directly Listed.",
+      "A conventional New York Stock Exchange listing with a registered primary offering: the Big Board, with new capital raised at the bell. By Directly Listed.",
     definition:
       "An NYSE conventional listing is a registered primary offering that lists a company on the New York Stock Exchange while raising new capital at the bell, managed end to end by Directly Listed.",
     keywords: [
@@ -207,11 +207,11 @@ export const ROUTES: Record<string, RouteMeta> = {
   "reg-a-plus": {
     path: "/products/reg-a-plus",
     title:
-      "Regulation A+ — Raise Up to $75M a Year (Mini-IPO)",
+      "Regulation A+: Raise Up to $75M a Year (Mini-IPO)",
     description:
       "Raise up to $75M per year from accredited and non-accredited investors. A mini-IPO open to the public, managed end to end. Directly Listed / Andy Altahawi.",
     definition:
-      "Regulation A+ is a mini-IPO that lets a company raise up to $75 million per 12-month period (Tier 2) from both accredited and non-accredited investors — open to your customers, community, and the crowd.",
+      "Regulation A+ is a mini-IPO that lets a company raise up to $75 million per 12-month period (Tier 2) from both accredited and non-accredited investors, open to your customers, community, and the crowd.",
     keywords: [
       "Regulation A+ Tier 2 $75M raise",
       "Reg A+ mini-IPO platform",
@@ -224,7 +224,7 @@ export const ROUTES: Record<string, RouteMeta> = {
   "reg-d-506c": {
     path: "/products/reg-d-506c",
     title:
-      "Regulation D 506(c) — Advertise, Raise Unlimited",
+      "Regulation D 506(c): Advertise, Raise Unlimited",
     description:
       "Advertise your raise publicly and accept unlimited capital from verified accredited investors. Compliant general solicitation built into the flow.",
     definition:
@@ -240,9 +240,9 @@ export const ROUTES: Record<string, RouteMeta> = {
   "reg-d-506b": {
     path: "/products/reg-d-506b",
     title:
-      "Regulation D 506(b) — Private Unlimited Raise",
+      "Regulation D 506(b): Private Unlimited Raise",
     description:
-      "Raise unlimited capital privately from investors you already know — no general solicitation, self-certified accreditation. Scope your raise today.",
+      "Raise unlimited capital privately from investors you already know. No general solicitation, self-certified accreditation. Scope your raise today.",
     definition:
       "Regulation D 506(b) lets a company raise unlimited capital privately from investors it already knows, with no general solicitation and self-certified accreditation.",
     keywords: [
@@ -255,9 +255,9 @@ export const ROUTES: Record<string, RouteMeta> = {
 
   "reg-s": {
     path: "/products/reg-s",
-    title: "Regulation S — Raise From International Investors",
+    title: "Regulation S: Raise From International Investors",
     description:
-      "Raise capital from international investors through offshore transactions outside U.S. registration — often run alongside a Reg D round. By Directly Listed.",
+      "Raise capital from international investors through offshore transactions outside U.S. registration, often run alongside a Reg D round. By Directly Listed.",
     definition:
       "Regulation S lets a company raise capital from international investors through offshore transactions outside U.S. registration, often run alongside a Regulation D round.",
     keywords: [
@@ -271,9 +271,9 @@ export const ROUTES: Record<string, RouteMeta> = {
   pipe: {
     path: "/products/pipe",
     title:
-      "PIPE Financing — Institutional Capital Post-Listing",
+      "PIPE Financing: Institutional Capital Post-Listing",
     description:
-      "Private investment in public equity — institutional capital placed directly into your company after it lists, at a negotiated price. By Directly Listed.",
+      "Private investment in public equity: institutional capital placed directly into your company after it lists, at a negotiated price. By Directly Listed.",
     definition:
       "A PIPE (private investment in public equity) is institutional capital placed directly into a company after it lists, at a negotiated price.",
     keywords: [
@@ -287,11 +287,11 @@ export const ROUTES: Record<string, RouteMeta> = {
   eloc: {
     path: "/products/eloc",
     title:
-      "Equity Line of Credit (ELOC) — Standby Capital",
+      "Equity Line of Credit (ELOC): Standby Capital",
     description:
-      "A committed standby equity facility from institutional investors — draw capital when you need it, on your timeline. Equity Line of Credit by Directly Listed.",
+      "A committed standby equity facility from institutional investors. Draw capital when you need it, on your timeline. Equity Line of Credit by Directly Listed.",
     definition:
-      "An Equity Line of Credit (ELOC) is a committed standby equity facility from institutional investors that lets a public company draw capital when it needs it, on its own timeline — up to $350M in committed capital after listing.",
+      "An Equity Line of Credit (ELOC) is a committed standby equity facility from institutional investors that lets a public company draw capital when it needs it, on its own timeline, up to $350M in committed capital after listing.",
     keywords: [
       "equity line of credit ELOC",
       "committed standby equity facility",
@@ -304,11 +304,11 @@ export const ROUTES: Record<string, RouteMeta> = {
   "section-4a2": {
     path: "/products/section-4a2",
     title:
-      "Section 4(a)(2) Private Offerings — Raise Unlimited",
+      "Section 4(a)(2) Private Offerings: Raise Unlimited",
     description:
-      "Raise unlimited capital from sophisticated investors under Section 4(a)(2) — the statutory exemption beneath every Reg D round. Scope your deal today.",
+      "Raise unlimited capital from sophisticated investors under Section 4(a)(2), the statutory exemption beneath every Reg D round. Scope your deal today.",
     definition:
-      "Section 4(a)(2) of the Securities Act of 1933 exempts transactions by an issuer not involving any public offering — the original private-placement exemption, with no dollar limit, on which the Rule 506(b) and 506(c) safe harbors are built.",
+      "Section 4(a)(2) of the Securities Act of 1933 exempts transactions by an issuer not involving any public offering: the original private-placement exemption, with no dollar limit, on which the Rule 506(b) and 506(c) safe harbors are built.",
     keywords: [
       "Section 4(a)(2) private offering",
       "Section 4(a)(2) exemption",
@@ -322,11 +322,11 @@ export const ROUTES: Record<string, RouteMeta> = {
   "cayman-islands-structure": {
     path: "/products/cayman-islands-structure",
     title:
-      "Cayman Islands Structure — List on NASDAQ or NYSE",
+      "Cayman Islands Structure: List on NASDAQ or NYSE",
     description:
       "The cross-border route to a U.S. listing: a tax-neutral Cayman holding company with foreign private issuer status on NASDAQ or NYSE. Get a quote.",
     definition:
-      "The Cayman Islands structure places a Cayman exempted holding company above the operating group so its shares — or American Depositary Shares — can list on NASDAQ or the NYSE with tax-neutral treatment, foreign private issuer status, and home-country governance.",
+      "The Cayman Islands structure places a Cayman exempted holding company above the operating group so its shares, or American Depositary Shares, can list on NASDAQ or the NYSE with tax-neutral treatment, foreign private issuer status, and home-country governance.",
     keywords: [
       "Cayman Islands holding company listing",
       "Cayman structure NASDAQ NYSE",

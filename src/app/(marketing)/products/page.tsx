@@ -2,7 +2,7 @@ import Link from "next/link";
 import { PRODUCTS } from "@/lib/offering-types";
 
 export const metadata = {
-  title: "Products — Directly Listed",
+  title: "Products: Regulated Paths to Capital | Directly Listed",
   description:
     "Six regulated paths to capital: Reg D 506(b) and 506(c), Reg A+, NASDAQ and NYSE direct listings, and institutional equity lines of credit.",
   alternates: { canonical: "/products" },

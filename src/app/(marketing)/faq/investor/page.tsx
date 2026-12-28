@@ -3,9 +3,9 @@ import { FaqPage } from "@/components/FaqPage";
 import { INVESTOR_FAQ } from "@/lib/faq.investor";
 
 export const metadata = {
-  title: "Investor FAQ — Directly Listed",
+  title: "Investor FAQ | Directly Listed",
   description:
-    "Investor FAQ — how investing works, who can invest, offering types, liquidity, and risk on the Directly Listed platform. Read before you invest.",
+    "Investor FAQ: how investing works, who can invest, offering types, liquidity, and risk on the Directly Listed platform. Read before you invest.",
   alternates: { canonical: "/faq/investor" },
 };
 

@@ -3,7 +3,12 @@ import { db } from "@/lib/db";
 import { WhatsAppContact } from "@/components/WhatsAppContact";
 import { notifyInquiry } from "@/lib/mailer";
 
-export const metadata = { title: "Contact — Directly Listed" };
+export const metadata = {
+  title: "Contact | Directly Listed",
+  description:
+    "Reach the Directly Listed team about raising capital, listing on NASDAQ or NYSE, or investing on the platform. We reply within one business day.",
+  alternates: { canonical: "/contact" },
+};
 
 async function submitContact(formData: FormData) {
   "use server";

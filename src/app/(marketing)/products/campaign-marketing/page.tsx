@@ -2,7 +2,7 @@ import Link from "next/link";
 import { PromoVideo } from "@/components/PromoVideo";
 
 export const metadata = {
-  title: "Campaign Marketing — Directly Listed",
+  title: "Campaign Marketing | Directly Listed",
   description:
     "Investor acquisition for your raise: campaign media, funnel analytics, and community-first marketing strategy.",
   alternates: { canonical: "/products/campaign-marketing" },
